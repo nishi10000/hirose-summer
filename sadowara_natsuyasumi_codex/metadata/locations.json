@@ -1,0 +1,502 @@
+[
+ {
+  "file": "01_sadowara_station_2012.jpg",
+  "place": "JR佐土原駅 駅前ロータリー",
+  "capture": "2012-01",
+  "lat": 32.02241,
+  "lon": 131.476933,
+  "heading_deg": 56,
+  "purpose": "",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.022410,131.476933&heading=56&pitch=-4&fov=85"
+ },
+ {
+  "file": "02_factory_lane_2012.jpg",
+  "place": "九州中川ヒューム管工業 工場脇の道",
+  "capture": "2012-01",
+  "lat": 32.020679,
+  "lon": 131.477394,
+  "heading_deg": 314,
+  "purpose": "",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.020679,131.477394&heading=314&pitch=-4&fov=85"
+ },
+ {
+  "file": "03_matsukoji_danchi_2012.jpg",
+  "place": "松小路・県営団地と階段",
+  "capture": "2012-01",
+  "lat": 32.022512,
+  "lon": 131.475489,
+  "heading_deg": 199,
+  "purpose": "",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.022512,131.475489&heading=199&pitch=-4&fov=85"
+ },
+ {
+  "file": "04_hirose_elementary_2013.jpg",
+  "place": "広瀬小学校 校舎と校庭",
+  "capture": "2013-03",
+  "lat": 32.016155,
+  "lon": 131.472598,
+  "heading_deg": 87,
+  "purpose": "",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.016155,131.472598&heading=87&pitch=-4&fov=85"
+ },
+ {
+  "file": "05_hirose_kindergarten_2012.jpg",
+  "place": "ひろせ幼稚園前",
+  "capture": "2012-01",
+  "lat": 32.015552,
+  "lon": 131.474532,
+  "heading_deg": 171,
+  "purpose": "",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.015552,131.474532&heading=171&pitch=-4&fov=85"
+ },
+ {
+  "file": "06_hirose_postoffice_2012.jpg",
+  "place": "広瀬郵便局前",
+  "capture": "2012-01",
+  "lat": 32.014255,
+  "lon": 131.474432,
+  "heading_deg": 334,
+  "purpose": "",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.014255,131.474432&heading=334&pitch=-4&fov=85"
+ },
+ {
+  "file": "07_school_route_lot_2012.jpg",
+  "place": "通学路脇の空き地と古い家並み",
+  "capture": "2012-01",
+  "lat": 32.019454,
+  "lon": 131.475923,
+  "heading_deg": 160,
+  "purpose": "",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.019454,131.475923&heading=160&pitch=-4&fov=85"
+ },
+ {
+  "file": "08_ooida_fields_2012.jpg",
+  "place": "大炊田地区 畑と住宅",
+  "capture": "2012-01",
+  "lat": 32.014899,
+  "lon": 131.482453,
+  "heading_deg": 81,
+  "purpose": "",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.014899,131.482453&heading=81&pitch=-4&fov=85"
+ },
+ {
+  "file": "09_coop_sadowara_2012.jpg",
+  "place": "コープ佐土原 駐車場前",
+  "capture": "2012-01",
+  "lat": 32.007992,
+  "lon": 131.472576,
+  "heading_deg": 99,
+  "purpose": "",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.007992,131.472576&heading=99&pitch=-4&fov=85"
+ },
+ {
+  "file": "10_hirose_shrine_2013.jpg",
+  "place": "広瀬神社 木立（道路から）",
+  "capture": "2013-03",
+  "lat": 32.015623,
+  "lon": 131.472391,
+  "heading_deg": 87,
+  "purpose": "",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.015623,131.472391&heading=87&pitch=-4&fov=85"
+ },
+ {
+  "file": "11_hisamine_park_2012.jpg",
+  "place": "久峰総合公園 入口・駐車場",
+  "capture": "2012-01",
+  "lat": 32.021131,
+  "lon": 131.461019,
+  "heading_deg": 329,
+  "purpose": "",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.021131,131.461019&heading=329&pitch=-4&fov=85"
+ },
+ {
+  "file": "12_ishizaki_road_fields_2011.jpg",
+  "place": "石崎〜下田島の道 畑と赤い納屋",
+  "capture": "2011-12",
+  "lat": 32.014085,
+  "lon": 131.479489,
+  "heading_deg": 9,
+  "purpose": "",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.014085,131.479489&heading=9&pitch=-4&fov=85"
+ },
+ {
+  "file": "13_ishizaki_river_warehouse_2011.jpg",
+  "place": "石崎川沿い 錆びた倉庫",
+  "capture": "2011-12",
+  "lat": 32.01546,
+  "lon": 131.479085,
+  "heading_deg": 99,
+  "purpose": "",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.015460,131.479085&heading=99&pitch=-4&fov=85"
+ },
+ {
+  "file": "14_ishizaki_beach_road_2021.jpg",
+  "place": "石崎浜へ抜ける砂利道（最古でも2021年）",
+  "capture": "2021-09",
+  "lat": 32.003259,
+  "lon": 131.48817,
+  "heading_deg": 46,
+  "purpose": "",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.003259,131.488170&heading=46&pitch=-4&fov=85"
+ },
+ {
+  "file": "15_station_entrance_2012.jpg",
+  "place": "佐土原駅 駅舎正面（入口）",
+  "capture": "2012-01",
+  "lat": 32.02241,
+  "lon": 131.476933,
+  "heading_deg": 51,
+  "purpose": "駅に入る／時刻表を調べる",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.02241,131.476933&heading=51&pitch=-4&fov=85"
+ },
+ {
+  "file": "16_factory_gate_2012.jpg",
+  "place": "工場の門と塀",
+  "capture": "2012-01",
+  "lat": 32.020679,
+  "lon": 131.477394,
+  "heading_deg": 74,
+  "purpose": "門を調べる／中を覗く",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.020679,131.477394&heading=74&pitch=-4&fov=85"
+ },
+ {
+  "file": "17_factory_yard_2012.jpg",
+  "place": "工場ヤード 緑の上屋と資材",
+  "capture": "2012-01",
+  "lat": 32.021008,
+  "lon": 131.477455,
+  "heading_deg": 128,
+  "purpose": "資材を調べる／隠れる",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.021008,131.477455&heading=128&pitch=-4&fov=85"
+ },
+ {
+  "file": "18_concrete_pipes_2012.jpg",
+  "place": "コンクリート管の置き場（駅東）",
+  "capture": "2012-01",
+  "lat": 32.022386,
+  "lon": 131.477607,
+  "heading_deg": 69,
+  "purpose": "管の中を探検する",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.022386,131.477607&heading=69&pitch=-4&fov=85"
+ },
+ {
+  "file": "19_elementary_building_2013.jpg",
+  "place": "広瀬小学校 校舎正面",
+  "capture": "2013-03",
+  "lat": 32.016546,
+  "lon": 131.472794,
+  "heading_deg": 84,
+  "purpose": "校舎に入る",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.016546,131.472794&heading=84&pitch=-4&fov=85"
+ },
+ {
+  "file": "20_school_pool_gate_2013.jpg",
+  "place": "小学校プールと門",
+  "capture": "2013-03",
+  "lat": 32.015887,
+  "lon": 131.472508,
+  "heading_deg": 87,
+  "purpose": "プールを調べる",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.015887,131.472508&heading=87&pitch=-4&fov=85"
+ },
+ {
+  "file": "21_asahimachi_jidokan_2012.jpg",
+  "place": "旭町児童館 入口",
+  "capture": "2012-01",
+  "lat": 32.018997,
+  "lon": 131.474848,
+  "heading_deg": 111,
+  "purpose": "児童館に入る",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.018997,131.474848&heading=111&pitch=-4&fov=85"
+ },
+ {
+  "file": "22_kindergarten_gate_2012.jpg",
+  "place": "ひろせ幼稚園 門と園庭",
+  "capture": "2012-01",
+  "lat": 32.015552,
+  "lon": 131.474532,
+  "heading_deg": 191,
+  "purpose": "門を調べる",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.015552,131.474532&heading=191&pitch=-4&fov=85"
+ },
+ {
+  "file": "23_postoffice_entrance_2012.jpg",
+  "place": "広瀬郵便局 看板と裏山",
+  "capture": "2012-01",
+  "lat": 32.014255,
+  "lon": 131.474432,
+  "heading_deg": 324,
+  "purpose": "看板を調べる／裏山へ回る",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.014255,131.474432&heading=324&pitch=-4&fov=85"
+ },
+ {
+  "file": "24_snack_shop_2012.jpg",
+  "place": "赤い屋根の店（スナック）入口",
+  "capture": "2012-01",
+  "lat": 32.018651,
+  "lon": 131.474808,
+  "heading_deg": 103,
+  "purpose": "店に入る／看板を調べる",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.018651,131.474808&heading=103&pitch=-4&fov=85"
+ },
+ {
+  "file": "25_old_shop_house_2013.jpg",
+  "place": "古い商店と砂利の前庭",
+  "capture": "2013-02",
+  "lat": 32.014859,
+  "lon": 131.474991,
+  "heading_deg": 244,
+  "purpose": "店先を調べる",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.014859,131.474991&heading=244&pitch=-4&fov=85"
+ },
+ {
+  "file": "26_hisamine_wooded_path_2013.jpg",
+  "place": "久峰総合公園 木陰の園路",
+  "capture": "2013-03",
+  "lat": 32.02435,
+  "lon": 131.460782,
+  "heading_deg": 264,
+  "purpose": "園路を進む／木陰を探す",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.024350,131.460782&heading=264&pitch=-4&fov=85"
+ },
+ {
+  "file": "27_kujirakan_2012.jpg",
+  "place": "佐土原総合文化センター（くじら館）正面",
+  "capture": "2012-01",
+  "lat": 32.022735,
+  "lon": 131.473472,
+  "heading_deg": 30,
+  "purpose": "文化センター／図書館に入る",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.022735,131.473472&heading=30&pitch=-4&fov=85"
+ },
+ {
+  "file": "28_hirose_junior_high_2013.jpg",
+  "place": "広瀬中学校 校庭の土手とフェンス",
+  "capture": "2013-02",
+  "lat": 32.01715,
+  "lon": 131.475329,
+  "heading_deg": 329,
+  "purpose": "土手を調べる／校庭を覗く",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.01715,131.475329&heading=329&pitch=-4&fov=85"
+ },
+ {
+  "file": "29_hisamine_grass_slope_2019.jpg",
+  "place": "久峰総合公園 芝生の斜面と駐車場",
+  "capture": "2019-04",
+  "lat": 32.023041,
+  "lon": 131.462014,
+  "heading_deg": 341,
+  "purpose": "斜面で遊ぶ／転がる",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.023041,131.462014&heading=341&pitch=-4&fov=85"
+ },
+ {
+  "file": "30_hisamine_plaza_road_2012.jpg",
+  "place": "久峰総合公園 広場前の道",
+  "capture": "2012-01",
+  "lat": 32.020986,
+  "lon": 131.459643,
+  "heading_deg": 134,
+  "purpose": "広場で遊ぶ",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.020986,131.459643&heading=134&pitch=-4&fov=85"
+ },
+ {
+  "file": "31_hisamine_bamboo_path_2013.jpg",
+  "place": "久峰 竹林の小道",
+  "capture": "2013-03",
+  "lat": 32.024092,
+  "lon": 131.462038,
+  "heading_deg": 108,
+  "purpose": "小道を探検する",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.024092,131.462038&heading=108&pitch=-4&fov=85"
+ },
+ {
+  "file": "32_matsukoji_grass_hill_2012.jpg",
+  "place": "松小路 草の丘と道",
+  "capture": "2012-01",
+  "lat": 32.023158,
+  "lon": 131.475291,
+  "heading_deg": 178,
+  "purpose": "丘で遊ぶ",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.023158,131.475291&heading=178&pitch=-4&fov=85"
+ },
+ {
+  "file": "33_vacant_lot_2011.jpg",
+  "place": "石崎川近くの空き地",
+  "capture": "2011-12",
+  "lat": 32.011252,
+  "lon": 131.479869,
+  "heading_deg": 208,
+  "purpose": "空き地で遊ぶ",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.011252,131.479869&heading=208&pitch=-4&fov=85"
+ },
+ {
+  "file": "34_hirose_shrine_road_2013.jpg",
+  "place": "広瀬神社 木立沿いの道",
+  "capture": "2013-03",
+  "lat": 32.015623,
+  "lon": 131.472391,
+  "heading_deg": 142,
+  "purpose": "神社へ向かう",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.015623,131.472391&heading=142&pitch=-4&fov=85"
+ },
+ {
+  "file": "35_gym_approach_2012.jpg",
+  "place": "佐土原体育館へ向かう道",
+  "capture": "2012-01",
+  "lat": 32.020971,
+  "lon": 131.473392,
+  "heading_deg": 265,
+  "purpose": "体育館へ向かう",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.020971,131.473392&heading=265&pitch=-4&fov=85"
+ },
+ {
+  "file": "36_prefroad_depth_2012.jpg",
+  "place": "県道 奥へ続く道",
+  "capture": "2012-01",
+  "lat": 32.018651,
+  "lon": 131.474808,
+  "heading_deg": 238,
+  "purpose": "道を進む",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.018651,131.474808&heading=238&pitch=-4&fov=85"
+ },
+ {
+  "file": "37_shopping_street_depth_2013.jpg",
+  "place": "商店街の道 奥へ",
+  "capture": "2013-02",
+  "lat": 32.014859,
+  "lon": 131.474991,
+  "heading_deg": 134,
+  "purpose": "道を進む",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.014859,131.474991&heading=134&pitch=-4&fov=85"
+ },
+ {
+  "file": "38_tracks_road_depth_2012.jpg",
+  "place": "線路沿いの道 奥へ",
+  "capture": "2012-01",
+  "lat": 32.022386,
+  "lon": 131.477607,
+  "heading_deg": 194,
+  "purpose": "線路沿いを進む",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.022386,131.477607&heading=194&pitch=-4&fov=85"
+ },
+ {
+  "file": "39_danchi_curve_depth_2012.jpg",
+  "place": "松小路 カーブする道",
+  "capture": "2012-01",
+  "lat": 32.022512,
+  "lon": 131.475489,
+  "heading_deg": 79,
+  "purpose": "坂道を進む",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.022512,131.475489&heading=79&pitch=-4&fov=85"
+ },
+ {
+  "file": "40_factory_lane_depth_2012.jpg",
+  "place": "工場脇の細道 奥へ",
+  "capture": "2012-01",
+  "lat": 32.020679,
+  "lon": 131.477394,
+  "heading_deg": 329,
+  "purpose": "細道を進む",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.020679,131.477394&heading=329&pitch=-4&fov=85"
+ },
+ {
+  "file": "41_ishizaki_road_depth_2011.jpg",
+  "place": "石崎の道 畑の先へ",
+  "capture": "2011-12",
+  "lat": 32.014085,
+  "lon": 131.479489,
+  "heading_deg": 99,
+  "purpose": "田舎道を進む",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.014085,131.479489&heading=99&pitch=-4&fov=85"
+ },
+ {
+  "file": "42_ooida_road_depth_2011.jpg",
+  "place": "大炊田 畑の間の道",
+  "capture": "2011-12",
+  "lat": 32.013996,
+  "lon": 131.480584,
+  "heading_deg": 97,
+  "purpose": "畑の道を進む",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.013996,131.480584&heading=97&pitch=-4&fov=85"
+ },
+ {
+  "file": "43_hisamine_road_depth_2012.jpg",
+  "place": "久峰 公園の道 奥へ",
+  "capture": "2012-01",
+  "lat": 32.020986,
+  "lon": 131.459643,
+  "heading_deg": 194,
+  "purpose": "園内の道を進む",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.020986,131.459643&heading=194&pitch=-4&fov=85"
+ },
+ {
+  "file": "44_residential_lane_depth_2012.jpg",
+  "place": "住宅街の細い道 奥へ",
+  "capture": "2012-01",
+  "lat": 32.016925,
+  "lon": 131.47201,
+  "heading_deg": 338,
+  "purpose": "住宅街を進む",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.016925,131.472010&heading=338&pitch=-4&fov=85"
+ },
+ {
+  "file": "45_beach_road_depth_2021.jpg",
+  "place": "石崎浜へ抜ける砂利道 奥へ",
+  "capture": "2021-09",
+  "lat": 32.003259,
+  "lon": 131.48817,
+  "heading_deg": 36,
+  "purpose": "浜へ進む",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.003259,131.48817&heading=36&pitch=-4&fov=85"
+ },
+ {
+  "file": "46_asahi_kouminkan_2012.jpg",
+  "place": "旭町・広瀬台地区学習等併用施設（公民館）",
+  "capture": "2012-01",
+  "lat": 32.018683,
+  "lon": 131.474857,
+  "heading_deg": 87,
+  "purpose": "公民館に入る／掲示板を調べる",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.018683,131.474857&heading=87&pitch=-4&fov=85"
+ },
+ {
+  "file": "47_shimonaka_residential_2019.jpg",
+  "place": "下那珂 住宅街と空き地",
+  "capture": "2019-04",
+  "lat": 32.009191,
+  "lon": 131.47492,
+  "heading_deg": 162,
+  "purpose": "住宅街を歩く",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.009191,131.474920&heading=162&pitch=-4&fov=85"
+ },
+ {
+  "file": "48_seaside_field_road_2011.jpg",
+  "place": "シーサイド方面 畑と土の道",
+  "capture": "2011-12",
+  "lat": 32.00999,
+  "lon": 131.485162,
+  "heading_deg": 207,
+  "purpose": "畑の道を進む",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.009990,131.485162&heading=207&pitch=-4&fov=85"
+ },
+ {
+  "file": "49_hirosedai_lane_2012.jpg",
+  "place": "広瀬台 住宅街の細い道",
+  "capture": "2012-01",
+  "lat": 32.01784,
+  "lon": 131.473519,
+  "heading_deg": 83,
+  "purpose": "住宅街を進む",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.017840,131.473519&heading=83&pitch=-4&fov=85"
+ },
+ {
+  "file": "50_seaside_warehouse_2011.jpg",
+  "place": "シーサイド方面 倉庫と道",
+  "capture": "2011-12",
+  "lat": 32.014105,
+  "lon": 131.484306,
+  "heading_deg": 150,
+  "purpose": "倉庫を調べる",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.014105,131.484306&heading=150&pitch=-4&fov=85"
+ }
+]

@@ -1,0 +1,52 @@
+[
+ {
+  "file": "51_pinocchio_area_2013.jpg",
+  "place": "ピノキオ（下田島20296-230）付近の道",
+  "capture": "2013-03",
+  "lat": 32.015667,
+  "lon": 131.474256,
+  "heading_deg": 305,
+  "purpose": "おもちゃ屋へ向かう",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.015667,131.474256&heading=305&pitch=-4&fov=85"
+ },
+ {
+  "file": "52_ichiko_area_2011.jpg",
+  "place": "いちこ食堂（下田島11411-13）付近の道",
+  "capture": "2011-12",
+  "lat": 32.026393,
+  "lon": 131.483139,
+  "heading_deg": 281,
+  "purpose": "食堂へ向かう",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.026393,131.483139&heading=281&pitch=-4&fov=85"
+ },
+ {
+  "file": "53_main_street_shop_2012.jpg",
+  "place": "商店街の店と駐車場",
+  "capture": "2012-01",
+  "lat": 32.019544,
+  "lon": 131.475243,
+  "heading_deg": 142,
+  "purpose": "店に入る",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.019544,131.475243&heading=142&pitch=-4&fov=85"
+ },
+ {
+  "file": "54_meirindo_bookstore.jpg",
+  "place": "明林堂書店佐土原店（松小路6-8、佐土原駅近く）",
+  "capture": "2022（透かし表示。メタデータ取得では2012-01と出たが画像は2022）",
+  "lat": 32.021615,
+  "lon": 131.476301,
+  "heading_deg": 89,
+  "purpose": "書店・店が映る画角",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.021615,131.476301&heading=89&pitch=-3&fov=60"
+ },
+ {
+  "file": "55_saito_toy_shop.jpg",
+  "place": "おもちゃのさいとう（下田島20113-25、広瀬中学校の東約160m）",
+  "capture": "2014（透かし表示。メタデータ取得では2013-02）",
+  "lat": 32.017469,
+  "lon": 131.476493,
+  "heading_deg": 129,
+  "purpose": "おもちゃ屋・店が映る画角",
+  "google_maps": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=32.017469,131.476493&heading=129&pitch=-3&fov=60"
+ }
+]

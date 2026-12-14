@@ -1,0 +1,4461 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>広瀬の夏 〜佐土原町・2000年8月〜</title>
+<style>
+  :root {
+    --wood-dark: #4a2e1b;
+    --wood-mid: #734b2e;
+    --wood-light: #a67449;
+    --paper: #fcf6e6;
+    --paper-edge: #e3d3b1;
+    --ink: #2b2118;
+    --accent-red: #c94534;
+    --accent-green: #2e7d47;
+    --accent-blue: #276ea3;
+    --accent-gold: #d4941e;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0;
+    width: 100%; height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: #1b140e;
+    font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", "Inter", sans-serif;
+    color: var(--ink);
+    overscroll-behavior: none;
+  }
+
+  #app {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at center, #2d2117 0%, #16100b 100%);
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Main Stage Wrapper */
+  #stage-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 1280px;
+    aspect-ratio: 16 / 9;
+    max-height: calc(100dvh - 64px);
+    background: #000;
+    box-shadow: 0 18px 48px rgba(0,0,0,0.65), 0 0 0 3px var(--wood-dark);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  canvas#gameCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  /* Top HUD Overlay (Desktop: floating inside stage; Mobile: dedicated top bar outside canvas) */
+  .hud-top {
+    position: absolute;
+    top: 10px; left: 10px; right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 15;
+  }
+
+  .hud-card {
+    pointer-events: auto;
+    background: rgba(252, 246, 230, 0.94);
+    border: 2px solid var(--wood-mid);
+    border-radius: 10px;
+    padding: 6px 12px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.28);
+    backdrop-filter: blur(4px);
+  }
+
+  .date-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .date-cal {
+    background: var(--accent-red);
+    color: #fff;
+    border-radius: 6px;
+    padding: 3px 8px;
+    text-align: center;
+    line-height: 1.1;
+    font-weight: 800;
+    min-width: 66px;
+  }
+  .date-cal small { display: block; font-size: 10px; opacity: 0.9; font-weight: 600; }
+  .date-cal span { font-size: 15px; }
+
+  .time-loc { line-height: 1.25; }
+  .time-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--wood-dark);
+  }
+  .period-pill {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 99px;
+    color: #fff;
+    font-weight: 700;
+  }
+  .period-morning { background: #3b9ad9; }
+  .period-noon { background: #e39119; }
+  .period-evening { background: #c9522c; }
+  .period-night { background: #2c3e75; }
+
+  .loc-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .money-chip {
+    font-size: 12px;
+    font-weight: 700;
+    color: #8a5614;
+    background: #f5e5bd;
+    border-radius: 99px;
+    padding: 1px 7px;
+  }
+
+  .hud-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 5px;
+    pointer-events: auto;
+  }
+  .hud-btn {
+    background: rgba(252, 246, 230, 0.94);
+    border: 2px solid var(--wood-mid);
+    color: var(--wood-dark);
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.22);
+    transition: transform 0.1s, background 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+    min-height: 34px;
+  }
+  .hud-btn:hover { background: #fff9eb; transform: translateY(-1px); }
+  .hud-btn:active { transform: translateY(1px); }
+  .hud-btn.home-btn { background: #c95a2e; color: #fff; border-color: #8c3715; }
+
+  /* Pan Hint Badge (mobile only when panned) */
+  #pan-hint {
+    display: none;
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(28, 20, 12, 0.72);
+    color: #fff6e0;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 99px;
+    pointer-events: none;
+    z-index: 12;
+    white-space: nowrap;
+  }
+
+  /* Bottom Bar */
+  #bottom-bar {
+    width: 100%;
+    max-width: 1280px;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    color: #f4e6cc;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .deck-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .deck-group::-webkit-scrollbar { display: none; }
+
+  .deck-label {
+    display: none;
+    font-size: 10px;
+    font-weight: 800;
+    color: #d9c5a3;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+
+  .quick-btn {
+    background: rgba(252, 246, 230, 0.14);
+    border: 1.5px solid rgba(252, 246, 230, 0.35);
+    color: #fdf5e4;
+    border-radius: 99px;
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background 0.15s, transform 0.1s;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .quick-btn:hover { background: rgba(252, 246, 230, 0.26); }
+  .quick-btn:active { transform: scale(0.96); }
+  .quick-btn.action-spot {
+    background: rgba(212, 148, 30, 0.34);
+    border-color: #f0be59;
+    color: #fff6dc;
+  }
+  .quick-btn.bug-spot {
+    background: rgba(46, 125, 71, 0.45);
+    border-color: #7ee09b;
+    color: #effff3;
+  }
+
+  /* Full-Viewport Overlays (positioned against #app so mobile gets full screen!) */
+  #dialogue-box {
+    position: fixed;
+    left: 50%;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: min(94%, 720px);
+    background: rgba(252, 246, 230, 0.98);
+    border: 3px solid var(--wood-dark);
+    border-radius: 16px;
+    padding: 14px 18px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+    z-index: 45;
+    display: none;
+  }
+  #dialogue-box.show { display: block; animation: popIn 0.18s ease-out; }
+  .dlg-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .dlg-speaker {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 12px;
+    border-radius: 99px;
+  }
+  .dlg-text {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ink);
+    margin: 6px 0 12px;
+    white-space: pre-line;
+  }
+  .dlg-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+  .dlg-btn {
+    background: var(--wood-mid);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 44px;
+  }
+  .dlg-btn:hover { background: var(--wood-dark); }
+  .dlg-btn.secondary { background: #e8dac0; color: var(--wood-dark); }
+
+  /* Toast Notification */
+  #toast {
+    position: fixed;
+    top: max(68px, calc(env(safe-area-inset-top) + 60px));
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(43, 33, 24, 0.94);
+    color: #fff8e8;
+    padding: 9px 18px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    z-index: 40;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    max-width: 92%;
+    text-align: center;
+  }
+  #toast.show { opacity: 1; width:max-content;max-width:90vw;text-wrap:balance }
+
+  /* Modal Overlay */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 14, 9, 0.76);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    z-index: 50;
+    backdrop-filter: blur(3px);
+  }
+  .modal-backdrop.show { display: flex; }
+
+  .modal-panel {
+    width: min(100%, 760px);
+    max-height: 88dvh;
+    background: var(--paper);
+    border: 3px solid var(--wood-dark);
+    border-radius: 16px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.55);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .modal-head {
+    background: var(--wood-dark);
+    color: #fff7e8;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .modal-head h2 { margin: 0; font-size: 16px; font-weight: 800; }
+  .modal-close {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: #fff;
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .modal-body {
+    padding: 14px 16px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    flex: 1;
+  }
+
+  /* Grids inside modals */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .item-card {
+    background: #fffdf7;
+    border: 1.5px solid var(--paper-edge);
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .item-card.locked { opacity: 0.52; background: #efe8d8; }
+  .item-title { font-size: 13px; font-weight: 800; color: var(--wood-dark); }
+  .item-meta { font-size: 11px; color: #6e5a44; }
+  .item-desc { font-size: 11px; color: #4a3c2f; line-height: 1.45; }
+
+  /* Map UI */
+  .map-board {
+    position: relative;
+    background: #e9f2d8;
+    border: 2px solid #9ab079;
+    border-radius: 12px;
+    padding: 12px;
+    min-height: 290px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, auto);
+    gap: 8px;
+    align-items: center;
+    justify-items: center;
+  }
+  .map-node {
+    width: 100%;
+    background: #fffdf7;
+    border: 2px solid var(--wood-mid);
+    border-radius: 10px;
+    padding: 10px 6px;
+    text-align: center;
+    cursor: pointer;
+    min-height: 62px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition: transform 0.12s, background 0.15s;
+  }
+  .map-node:hover { transform: scale(1.03); background: #fff6dc; }
+  .map-node.current {
+    background: #ffe9b8;
+    border-color: var(--accent-red);
+    box-shadow: 0 0 0 3px rgba(201,69,52,0.22);
+  }
+  .map-node strong { display: block; font-size: 12px; color: var(--wood-dark); }
+  .map-node small { font-size: 10px; color: #6b5642; margin-top: 2px; }
+
+  /* Minigame Overlay */
+  #minigame-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 14, 9, 0.65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 65;
+    padding: 14px;
+    backdrop-filter: blur(2px);
+  }
+  #minigame-overlay.show { display: flex; }
+  .mg-box {width:min(100%,540px);background:var(--paper);border-radius:19px;padding:14px;color:#422d1d;
+    box-shadow:0 12px 42px #160f0880;max-height:98dvh;overflow:auto;touch-action:pan-y}
+  .mg-head,.mg-controls {display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .mg-head {padding:0 0 8px 4px;font-size:16px}
+  .mg-head button {background:#e6d9bd;color:#593a28;border:none;border-radius:50%;font-size:22px;width:34px;height:34px;cursor:pointer}
+  .mg-box canvas {display:block;width:100%;height:auto;aspect-ratio:2;touch-action:none;border-radius:12px}
+  .mg-status {text-align:center;font-size:15px;font-weight:bold;padding:10px 0;color:#154e51}
+  .mg-controls button {flex:1;border:none;border-radius:10px;background:#b34427;color:white;box-shadow:0 3px #83301b;
+    font:bold 16px sans-serif;padding:12px 2px;cursor:pointer;touch-action:none;-webkit-touch-callout:none}
+  .mg-controls button:nth-child(2){background:#236864;box-shadow:0 3px #163e40}
+  .mg-controls button:nth-child(3){background:#39557a;box-shadow:0 3px #1d3654}
+  .mg-controls button:active{transform:translateY(2px)}
+  .mg-help {font-size:13px;line-height:1.55;margin-top:12px;text-align:left}
+  @media(max-height:480px) and (orientation:landscape){
+    .mg-box {width:min(100%,880px);display:grid;grid-template-columns:54% 1fr;column-gap:12px;align-items:center;padding:8px}
+    .mg-box canvas{grid-area:1/1/5/2}
+    .mg-head,.mg-status,.mg-help{font-size:12px;margin:0;padding:5px 0}
+    .mg-controls button{font-size:14px}
+  }
+
+  /* Diary Page Style */
+  .diary-entry {
+    background: #fffdf5;
+    border: 2px solid #d4c39d;
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+    background-image: repeating-linear-gradient(transparent, transparent 25px, rgba(160,140,100,0.18) 26px);
+  }
+  .diary-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px dashed #c9b58b;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    font-weight: 800;
+    color: var(--wood-dark);
+    font-size: 13px;
+  }
+  .diary-body {
+    font-size: 14px;
+    line-height: 26px;
+    color: #2f2419;
+  }
+
+  /* Title Screen */
+  #title-screen {
+    position: fixed; inset: 0; z-index: 70; overflow:auto; touch-action:pan-y;
+    background: linear-gradient(0deg,#102f3fee,transparent 65%),var(--cover) center/cover;
+    display:flex; align-items:flex-end; padding:clamp(20px,6vw,96px);
+    color:#fffbea;
+  }
+  .title-card {margin-top:auto;text-shadow:0 2px 10px #102e3e;}
+  .title-main {font: bold clamp(40px,8vw,96px)/1.4 "Hiragino Mincho ProN",serif;margin:0;letter-spacing:.06em}
+  .title-era {font-weight:bold;letter-spacing:.16em;font-size:14px}
+  .title-desc {margin:4px 0 24px;font-size:14px;line-height:1.8}
+  #new-game:not([hidden]) {display:block;background:none;border:none;color:white;text-decoration:underline;padding:14px;cursor:pointer}
+  @media(max-height:480px){#title-screen{padding:14px}.title-main{font-size:36px}.title-desc{margin:0 0 8px}}
+  .summer-summary {background:#e1f1ed;color:#14534c;border-radius:12px;padding:12px;margin-bottom:14px;font-size:14px}
+  .summer-summary h3 {margin:0 0 6px}
+  .diary-entry img {width:100%;height:clamp(110px,25vh,220px);object-fit:cover;border-radius:5px;margin:8px 0}
+  .map-node img {width:100%;aspect-ratio:2;object-fit:cover;border-radius:5px;margin-bottom:5px}
+  .map-board .map-node {min-width:0;height:100%;padding:5px}
+  @media(max-width:520px){.modal-body .map-board{grid-template-columns:repeat(2,minmax(0,1fr));padding:6px}}
+  .start-btn {
+    background: linear-gradient(180deg, #e05a3a 0%, #bd3c20 100%);
+    color: #fff;
+    border: none;
+    border-radius: 99px;
+    padding: 14px 36px;
+    min-height: 52px;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #7a210d, 0 8px 20px rgba(0,0,0,0.28);
+    transition: transform 0.1s;
+    width: min(100%, 280px);
+  }
+  .start-btn:hover { filter: brightness(1.06); }
+  .start-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #7a210d; }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: translate(-50%, 10px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+  }
+
+  /* =====================================================================
+     MOBILE & PORTRAIT OPTIMIZED FULL-HEIGHT GAME LAYOUT
+     ===================================================================== */
+  @media (max-width: 768px), (orientation: portrait) and (max-width: 900px) {
+    #app {
+      justify-content: flex-start;
+      background: #231911;
+    }
+
+    /* Dedicated Top Bar outside the canvas so 0% of the painting is blocked */
+    .hud-top {
+      position: static;
+      width: 100%;
+      background: #2b1d13;
+      border-bottom: 2px solid var(--wood-light);
+      padding: 6px 8px;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: auto;
+      flex-shrink: 0;
+    }
+    .hud-card {
+      width: 100%;
+      padding: 5px 9px;
+      border-width: 1.5px;
+      box-shadow: none;
+    }
+    .date-badge {
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .date-cal {
+      min-width: 56px;
+      padding: 2px 6px;
+    }
+    .date-cal small { font-size: 9px; }
+    .date-cal span { font-size: 13px; }
+    .time-loc { flex: 1; min-width: 0; }
+    .time-row { font-size: 12px; }
+    .loc-name {
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hud-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+    .hud-btn {
+      padding: 6px 2px;
+      font-size: 11px;
+      min-height: 36px;
+      border-radius: 8px;
+      gap: 2px;
+    }
+
+    /* Full-bleed Tall Viewport with Horizontal Camera Pan */
+    #stage-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: none;
+      aspect-ratio: auto;
+      max-height: none;
+      border-radius: 0;
+      box-shadow: none;
+      min-height: 240px;
+    }
+
+    #pan-hint { display: block; }
+
+    /* Ergonomic 2-Row Thumb Control Deck */
+    #bottom-bar {
+      width: 100%;
+      max-width: none;
+      height: auto;
+      min-height: 0;
+      background: #241911;
+      border-top: 2px solid var(--wood-light);
+      flex-direction: column;
+      align-items: stretch;
+      gap: 7px;
+      padding: 8px 10px 10px;
+    }
+    .deck-group {
+      width: 100%;
+      gap: 7px;
+    }
+    .deck-label { display: inline-block; }
+    .quick-btn {
+      min-height: 42px;
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+
+    /* Bottom-sheet Dialogue on Mobile */
+    #dialogue-box {
+      width: calc(100% - 16px);
+      bottom: max(10px, env(safe-area-inset-bottom));
+      padding: 14px 14px;
+    }
+    .dlg-choices {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .dlg-btn {
+      width: 100%;
+      min-height: 46px;
+      font-size: 14px;
+    }
+    #toast {
+      top: auto;
+      bottom: 132px;
+    }
+  }
+  /* 夏の観察帳 */
+  :root {
+    --ink:#243f49;--wood-dark:#284954;--wood-mid:#918a70;--paper:#fff9e8;
+    --vermilion:#a33723;--rule:#52788345;
+    --sheet:radial-gradient(#92753714 .6px,transparent .9px) 0 0/4px 5px,
+      linear-gradient(105deg,#f4e9ca,#fffbee 45%,#faf1d9);
+    --book:"Hiragino Mincho ProN","YuMincho","Yu Mincho","Noto Serif CJK JP",serif;
+  }
+  body,button,.mg-controls button {font-family:var(--book)}
+  #app,body {background:#142f36}
+  #stage-wrap {border-radius:0;box-shadow:none}
+  .hud-top {top:16px;left:16px;right:16px}
+  .hud-card,.hud-actions,#bottom-bar,#dialogue-box,.modal-panel,.mg-box {
+    background:var(--sheet);color:var(--ink);border:0;border-radius:2px;
+    box-shadow:0 3px 9px #25322938;backdrop-filter:none;
+  }
+  .hud-card,.hud-actions {align-items:center;min-height:64px;padding:5px 12px;gap:0}
+  .date-cal {background:none;color:var(--vermilion);border:1.6px solid;
+    outline:1px solid;outline-offset:-4px;padding:7px 8px;transform:rotate(-4deg);border-radius:4px;margin-right:12px}
+  .date-cal small {letter-spacing:.1em}
+  .date-cal span {font: bold 15px Georgia,serif}
+  .time-row {letter-spacing:.05em;gap:6px}
+  .period-pill,.money-chip {color:#35555a;background:none;padding:0;border-radius:0;font-size:12px}
+  .money-chip {border-left:1px solid #bcb099;padding-left:9px}
+  .loc-name {margin-top:3px;font-size:15px}
+  .hud-btn,.hud-btn.home-btn {background:none;color:var(--ink);box-shadow:none;border:0;border-radius:0;
+    padding:2px 11px;font-size:12px;letter-spacing:.05em;gap:3px;flex-direction:column;min-width:55px}
+  .hud-btn.home-btn {color:var(--vermilion)}
+  .hud-btn svg {width:24px;height:24px;transform:rotate(-4deg)}
+  .hud-btn:hover,.quick-btn:hover,.map-node:hover {background:#d5b86235;color:#923c26;transform:none}
+  #bottom-bar {padding:6px 14px;gap:3px;min-height:0;flex-direction:column;align-items:stretch}
+  .deck-group {gap:0;scrollbar-width:thin;scrollbar-color:#937f5640 transparent;overscroll-behavior-x:contain}
+  .deck-group+.deck-group {border-top:1px solid var(--rule)}
+  .deck-label {display:block;position:sticky;left:0;z-index:1;background:#f5ebd2;color:var(--vermilion);
+    padding:10px 10px 10px 4px;font-size:13px;letter-spacing:.12em}
+  .quick-btn,.quick-btn.action-spot,.quick-btn.bug-spot {background:none;border:0;border-radius:0;box-shadow:none;
+    color:var(--ink);font-size:14px;font-weight:600;padding:7px 12px;min-height:39px}
+  .quick-btn:before {content:"・";color:#b46441}
+  .quick-btn.bug-spot {color:#3a6749}
+  .quick-btn.bug-spot:before {content:"◇";font-size:11px;color:inherit}
+  #quick-exits .quick-btn:before {display:none}
+  #pan-hint,#toast {background:#183641da;color:#fffaec;border:0;box-shadow:none;border-radius:2px;letter-spacing:.04em}
+  #pan-hint {animation:hint 6s forwards}
+  @keyframes hint {0%,72%{opacity:1}100%{opacity:0}}
+  #dialogue-box,.mg-box,.modal-panel {outline:1px solid #917a5060;outline-offset:-6px;max-height:92dvh;overflow:auto}
+  #dialogue-box {padding:22px}
+  .dlg-speaker,.modal-head,.mg-head {background:none;color:var(--ink);letter-spacing:.07em}
+  .dlg-speaker {color:var(--vermilion);padding:0}
+  .dlg-text {line-height:1.85;color:#293c40}
+  .modal-head,.mg-head {border-bottom:3px double #57717b70;padding:10px 16px}
+  .modal-head {flex-shrink:0}
+  .modal-close,.mg-head button {background:none;color:var(--ink);border:0}
+  .modal-body {padding:16px 20px 22px}
+  .modal-body,.diary-body {font-size:15px}
+  .mg-box {padding:16px}
+  .mg-head {padding:0 0 6px;margin-bottom:10px}
+  .mg-box canvas {border-radius:1px}
+  .mg-status {color:var(--vermilion)}
+  .mg-controls button:nth-child(n),.dlg-btn,.dlg-btn.secondary,.start-btn {
+    border-radius:2px;background:#28535c;color:#fff9e8;border:1px solid #284c52;
+    outline:1px solid #fff5cf80;outline-offset:-4px;box-shadow:1px 2px 2px #3b322529;
+    letter-spacing:.08em;font-weight:600;
+  }
+  .mg-controls button:nth-child(2),.dlg-btn.secondary {background:#f6edcf;color:#2f4949;outline-color:#988c6666}
+  .mg-controls button:nth-child(3) {background:#974532;border-color:#883823}
+  .mg-help {color:#564e39;font-weight:600}
+  .map-board {background:none;border:0;gap:12px;padding:0}
+  .map-board .map-node,.item-card {border:1px solid #b9aa856b;border-radius:1px;box-shadow:1px 2px 3px #5d47251a;
+    background:#fffdf3;color:var(--ink);padding:8px;font-size:12px}
+  .map-board .map-node.current {outline:2px solid var(--vermilion);outline-offset:-2px;color:var(--vermilion)}
+  .map-node img,.diary-entry img {border-radius:0}
+  .map-board .map-node:hover {background:#eee7cd}
+  .item-card.locked {opacity:.8;background:#ede8d7}
+  .item-desc,.item-meta {font-size:12px;line-height:1.6}
+  .diary-entry,.summer-summary {background:transparent;border:0;border-bottom:1px dashed #9f957a;box-shadow:none;border-radius:0;padding:12px 0}
+  .diary-head {color:var(--vermilion);border:0}
+  .diary-body {background:repeating-linear-gradient(transparent 0 29px,var(--rule) 29px 30px);line-height:30px;color:#294453}
+  .diary-entry img {height:auto;border:6px solid #fffdf3;box-shadow:1px 2px 4px #49351540}
+  .start-btn {background:var(--sheet);color:var(--ink);border:0;outline-color:#927e58a1;width:auto;font-size:16px;padding:14px 26px}
+  .start-btn:after {content:'　→';color:var(--vermilion)}
+  .start-btn:active {box-shadow:none}
+  .title-era,.title-main,.title-desc {font-family:var(--book)}
+  .title-main {letter-spacing:.12em}
+  .title-main:after {content:'佐土原';display:inline-block;writing-mode:vertical-rl;line-height:1.1;font-size:max(11px,.19em);letter-spacing:.06em;
+    border:1px solid #ffdfc2;padding:.28em .19em;background:#a73522cc;vertical-align:middle;transform:rotate(5deg);text-shadow:none}
+  @media (max-width:768px),(orientation:portrait) {
+    .hud-top {background:var(--sheet);padding:0;gap:0;border:0}
+    .hud-actions,.hud-card {background:none;box-shadow:none;min-height:0;padding:6px 10px}
+    .hud-actions {border-top:1px solid var(--rule);padding:3px 0}
+    .hud-btn,.hud-btn.home-btn {min-width:0;min-height:45px;padding:1px;font-size:11px}
+    .hud-btn svg {width:21px;height:21px}
+    .date-cal {padding:6px 8px}
+    .loc-name {font-size:14px}
+    #bottom-bar {padding:2px 8px;gap:0}
+    .deck-label {font-size:12px}
+    .quick-btn,.quick-btn.action-spot,.quick-btn.bug-spot {min-height:43px;font-size:13px;padding:8px}
+  }
+  @media (orientation:landscape) and (max-height:520px) {
+    #stage-wrap {max-width:calc((100dvh - 46px)*16/9);min-height:0;aspect-ratio:16/9;max-height:calc(100dvh - 46px);flex:none}
+    #app {justify-content:center}
+    .hud-top {position:absolute;inset:4px 5px auto;width:auto;background:none;flex-direction:row;pointer-events:none}
+    .hud-card,.hud-actions {width:auto;background:var(--sheet);display:flex;min-height:0;padding:3px 5px}
+    .hud-btn,.hud-btn.home-btn {font-size:11px;padding:2px 4px;min-height:34px;min-width:32px}
+    .hud-btn svg,.date-cal small {display:none}
+    .date-cal {padding:4px 6px;margin-right:5px;min-width:0}
+    .date-cal span,.loc-name,.time-row {font-size:11px}
+    .loc-name {max-width:150px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    #bottom-bar {flex-direction:row;max-width:100%;padding:0 4px}
+    .deck-group {width:50%}
+    .deck-group+.deck-group {border:0}
+    .mg-box {padding:9px}
+    .mg-head {margin:0;padding:0}
+    .mg-controls button:nth-child(n) {letter-spacing:0}
+  }
+  @media (orientation:landscape) and (min-height:521px) and (max-height:600px), (min-width:769px) and (max-width:840px) {
+    .hud-btn,.hud-btn.home-btn {min-width:40px;padding:2px 5px}
+    .hud-top {left:6px;right:6px}
+  }
+  @media (min-width:769px) and (orientation:landscape) and (min-height:521px) {
+    #stage-wrap,#bottom-bar {width:min(100%,1280px,calc((100dvh - 102px)*16/9))}
+    #stage-wrap {flex-shrink:0}
+    .loc-name {max-width:25vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .modal-backdrop.show .modal-panel {animation:openBook .32s ease-out;transform-origin:left center}
+    #minigame-overlay.show .mg-box {animation:unfold .3s ease-out}
+    .ink-stamp {animation:stamp .38s ease-out}
+    .diary-entry:first-of-type .diary-head {animation:stamp .45s .2s backwards}
+    .map-node:hover img {filter:brightness(1.06)}
+    .hud-btn:hover svg {transform:translateY(-2px) rotate(6deg)}
+    .hud-btn svg {transition:transform .24s}
+    .title-card {animation:unfold .75s ease-out}
+    .title-main:after {animation:stamp .45s .55s backwards}
+  }
+  @keyframes openBook {
+    from {opacity:.15;transform:perspective(1100px) rotateY(-12deg) translateX(-8px)}
+    to {opacity:1;transform:none}
+  }
+  @keyframes unfold {from {opacity:0;transform:translateY(12px)}to {opacity:1;transform:none}}
+  @keyframes stamp {0%{opacity:0;scale:1.25;rotate:-5deg}65%{opacity:1;scale:.94}100%{scale:1}}
+  .sparkler {display:block;width:100%;padding:0;border:0;background:#182d40;color:#ffe1a6;cursor:pointer;margin:8px 0;font-size:14px}
+  .sparkler canvas {width:100%;height:auto}
+  .sparkler span {display:block;padding:10px;letter-spacing:.15em}
+  #invitation,#stage-action {position:absolute;z-index:14;cursor:pointer;font:bold 14px var(--book);box-shadow:1px 2px 5px #19363e40;
+    background:var(--sheet);color:var(--ink);border:0;border-radius:2px;max-width:94%;padding:10px 12px;min-height:40px}
+  #invitation {top:92px;left:16px;transform:rotate(-1deg);border-left:4px solid #ad442d}
+  #invitation b {color:#a33723;font-size:12px;margin-right:5px}
+  #stage-action {top:35%;left:50%;transform:translateX(-50%);background:#234950f2;color:#ffefbc;white-space:nowrap;outline:1px solid #f5d297;outline-offset:-4px}
+  @media (max-width:768px),(orientation:portrait){#invitation{top:10px;left:10px}}
+  @media (orientation:landscape) and (max-height:520px){#invitation{top:52px;left:6px;padding:6px;font-size:12px;min-height:32px}#stage-action{top:43%}}
+  .letter {color:#253f47;line-height:1.8}
+  .letter p {font-size:16px;line-height:30px;padding:0 3px;background:repeating-linear-gradient(transparent 0 29px,var(--rule) 29px 30px)}
+  .letter small {display:block;font-size:13px;color:#903821}
+  .branch,.continue-story {font-size:15px;cursor:pointer;display:flex;width:100%;align-items:center;gap:12px;text-align:left;
+    border:1px solid #b7a980;background:#fffdf4;color:var(--ink);padding:7px;margin:12px 0;font-weight:bold}
+  .branch img {width:30%;max-width:150px}
+  .branch span {flex:1}
+  .branch:hover {background:#f5ebcf}
+  .branch small {font-size:12px;font-weight:normal;margin-top:5px}
+  .continue-story {background:#28535c;color:white;justify-content:center;min-height:42px}
+  .keepsake,.seek img {width:100%;display:block}
+  .keepsake {max-height:34dvh;object-fit:cover;border:5px solid white}
+  .seek {position:relative}
+  .seek button {position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;color:#fff7ab;font-size:28px;
+    background:radial-gradient(#182f4280,transparent 70%);text-shadow:0 0 5px #4a3a1c;border:0;cursor:pointer}
+  .seek button:disabled {opacity:.4}
+  @media(prefers-reduced-motion:no-preference){.seek button:not(:disabled){animation:glint 1.6s infinite alternate}}
+  @keyframes glint {from{opacity:.68}to{opacity:1;scale:1.09}}
+  .egg-book {line-height:1.75;font-size:14px}
+  .egg-book h3 {font-size:16px;border-bottom:3px double var(--rule);margin:14px 0 10px}
+  .egg-book button,#back-cover {font:inherit;cursor:pointer}
+  #back-cover,.egg-book #next-clue {padding:9px 12px;background:#f2e7c6;border:1px dashed #a47553;color:#773721;margin:4px 0 12px;font-size:14px}
+  .egg-book summary {cursor:pointer;color:#863923;padding:8px 0}
+  .cipher,.chimes {display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+  .cipher button,.chimes button {border:1px solid #b4865d;color:#913b29;background:#fff8df;min-height:40px;font-weight:bold;padding:0}
+  .cipher button:disabled {opacity:.45;cursor:default}
+  .chimes {grid-template-columns:repeat(5,1fr)}
+  .chimes button {color:white;background:#315b62;border:0;min-height:48px}
+  .chimes button:active,.cipher button:active {transform:translateY(2px);background:#ab502b;color:white}
+  .secret-row b {color:#983d27}
+  #last-ticket {width:100%;padding:12px;border:3px double #875638;background:#f4deab;color:#613a28;letter-spacing:.06em}
+  @media(max-width:500px){.cipher{grid-template-columns:repeat(6,1fr)}}
+  .homecoming {padding:12px;border-left:3px solid #b04a2d;background:#f5eacb;font-size:15px;line-height:1.75;margin:0 0 12px}
+  #hud-period.period-night {color:#983d27;letter-spacing:0;white-space:nowrap}
+  @media(orientation:landscape) and (max-height:520px){.period-night,#hud-money{font-size:10px}.time-row{gap:3px}}
+  .modal-panel:has(.atlas) {width:min(970px,100%);height:min(94dvh,850px);max-height:94dvh;overflow:hidden}
+  .modal-panel:has(.atlas) .modal-head {padding:5px 13px 2px}
+  .modal-body:has(.atlas){display:flex;min-height:0;padding:6px 12px 10px;overflow:hidden;touch-action:auto}
+  .atlas {width:100%;display:flex;flex-direction:column;min-height:0;gap:6px;color:var(--ink);font-size:13px}
+  .atlas [hidden]{display:none!important}
+  .atlas button{font-family:inherit;cursor:pointer;color:inherit}
+  .mapbar,.arrival,.cartCredit {display:flex;align-items:center;gap:7px;flex:none}
+  .mapbar button,.magnify button,.arrival button{border:1px solid #927f58aa;background:#fffbeb;border-radius:2px;font-size:13px;min-height:34px;font-weight:bold}
+  .mapbar strong {margin-right:auto;white-space:nowrap}
+  .atlas .map-board {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(146px,46%),1fr));align-content:start;overflow:auto;min-height:0;touch-action:pan-y;flex:1}
+  .mapwindow {flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;isolation:isolate;background:#e9e2c9;cursor:grab}
+  .mapwindow:active{cursor:grabbing}
+  .mapwindow canvas,.markers {position:absolute;inset:0;width:100%;height:100%}
+  .atlas .pin {position:absolute;width:40px;height:42px;transform:translate(-50%,-85%);border:0;background:none;
+    padding:0;font:bold 14px Georgia,serif;filter:drop-shadow(0 2px 1px #30332066);color:white}
+  .pin i {display:grid;place-items:center;width:29px;height:29px;position:absolute;top:3px;left:5px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#2e5963;border:2px solid #fffbea}
+  .pin i b {transform:rotate(45deg);font-style:normal}
+  .pin.cluster i {width:34px;height:34px;left:3px;top:0;border-radius:50%;outline:1px solid #2e5963}
+  .pin.seen i {background:#51764c}
+  .pin.current i {background:#b03b25;outline:2px solid #a23023}
+  .pin.chosen i,.pin:hover i{outline:3px solid #f6ae27}
+  .pin-label {position:absolute;pointer-events:none;white-space:nowrap;font-size:12px;font-weight:800;line-height:18px;
+    background:#fffbeae8;padding:0 4px;transform:translate(-50%,0);border-radius:2px}
+  .magnify {position:absolute;right:7px;bottom:7px;display:grid;gap:3px}
+  .magnify button{width:38px;height:38px;font:22px serif;box-shadow:1px 2px 3px #30494230}
+  .arrival {min-height:61px;padding-top:3px;border-top:1px solid var(--rule)}
+  .arrival img {width:clamp(68px,18%,128px);height:61px;object-fit:cover;border:2px solid white}
+  .arrival div {flex:1;min-width:0}
+  .arrival small {display:block;font-size:11px;margin-top:3px}
+  .arrival button {background:#28535c;color:white;min-height:42px;padding:4px 12px}
+  .arrival button:disabled{background:transparent;color:#a13725;cursor:default}
+  .cartCredit{justify-content:space-between;color:#475859;font:10px/1.35 sans-serif;flex-wrap:wrap;gap:2px}
+  .cartCredit a{color:inherit}
+  @media(max-width:520px){.atlas{font-size:12px}.mapbar{gap:4px}.mapbar button{padding:3px;font-size:12px}.arrival button{padding:4px 6px}.modal-body:has(.atlas){padding:4px 8px 9px}}
+  @media(max-height:500px) and (orientation:landscape){
+    .atlas{display:grid;grid-template-columns:minmax(0,1fr) 190px;grid-template-rows:auto 1fr auto}
+    .atlas .mapwindow,.atlas .map-board{grid-column:1;grid-row:1/4}
+    .mapbar,.arrival,.cartCredit{grid-column:2;flex-wrap:wrap;gap:3px}
+    .mapbar strong{width:100%}.arrival img{display:none}.arrival div{min-width:100%}
+    .modal-panel:has(.atlas) .modal-head {height:37px}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Top HUD (moves into #stage-wrap visually on desktop, static bar on mobile) -->
+  <div class="hud-top" id="hud-top">
+    <div class="hud-card date-badge">
+      <div class="date-cal">
+        <small>平成十二年</small>
+        <span id="hud-date">8/1(火)</span>
+      </div>
+      <div class="time-loc">
+        <div class="time-row">
+          <span id="hud-time">08:00</span>
+          <span id="hud-period" class="period-pill period-morning">朝</span>
+          <span id="hud-money" class="money-chip">¥500</span>
+        </div>
+        <div id="hud-loc" class="loc-name">JR日豊本線 佐土原駅</div>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <button class="hud-btn" id="btn-map"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z M9 2v17 M15 5v17 M4 13l3-3m10 3 3-3"/></svg><span>地図</span></button>
+      <button class="hud-btn" id="btn-bugs"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8Q12 3 16 8C23 22 3 23 8 8Z M9 7 7 3m8 4 2-4M7 10 3 7m4 6H2m5 3-3 4m13-10 4-3m-4 6h5m-5 3 3 4M8 10h8m-4 0v9"/></svg><span>虫図鑑</span></button>
+      <button class="hud-btn" id="btn-diary"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15M5 8l4 1M5 12l4 1m6-4 4-1m-4 5 4-1"/></svg><span>絵日記</span></button>
+      <button class="hud-btn" id="btn-bag"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5Q9 0 15 5 M4 11Q4 5 9 5h6q5 0 5 6v10H4z M7 21v-7h10v7 M7 10h10 M13 16h2"/></svg><span>持ち物</span></button>
+      <button class="hud-btn home-btn" id="btn-rest"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3A10 10 0 1 0 22 16 10 10 0 0 1 17 3Z M18 7v5m-2.5-2.5h5"/></svg><span>休む</span></button>
+      <button class="hud-btn" id="btn-mute"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17V5l11-2v12M9 8l11-2 M9 17a3.5 2.6 0 1 1-7 1 3.5 2.6 0 1 1 7-1 M20 15a3.5 2.6 0 1 1-7 1 3.5 2.6 0 1 1 7-1"/></svg><span>音</span></button>
+    </div>
+  </div>
+
+  <!-- Main Interactive Stage -->
+  <div id="stage-wrap">
+    <button id="invitation"></button>
+    <button id="stage-action" hidden></button>
+    <canvas id="gameCanvas" width="1280" height="720"></canvas>
+    <div id="pan-hint">タップで歩く　左右になぞって見渡す</div>
+  </div>
+
+  <!-- Bottom Quick Strip / Mobile Thumb Deck -->
+  <div id="bottom-bar">
+    <div class="deck-group" id="quick-spots"></div>
+    <div class="deck-group" id="quick-exits"></div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast"></div>
+
+  <!-- Dialogue Box -->
+  <div id="dialogue-box">
+    <div class="dlg-header">
+      <span class="dlg-speaker" id="dlg-speaker">駅員さん</span>
+    </div>
+    <div class="dlg-text" id="dlg-text"></div>
+    <div class="dlg-choices" id="dlg-choices"></div>
+  </div>
+
+  <!-- Minigame Overlay -->
+  <div id="minigame-overlay">
+    <div class="mg-box" id="mg-content"></div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2 id="modal-title">図鑑</h2>
+        <button class="modal-close" id="modal-close">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Title Screen -->
+  <div id="title-screen">
+    <div class="title-card">
+      <div class="title-era">平成十二年　八月　宮崎郡佐土原町</div>
+      <h1 class="title-main">広瀬の夏</h1>
+      <p class="title-desc">佐土原駅から、石崎浜まで。<br>歩いて、虫をとって、絵日記をつづる31日間。</p>
+      <button hidden id="new-game">はじめから遊ぶ</button>
+      <button class="start-btn" id="btn-start-game">夏休みをはじめる</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/hirose-map.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. GROUNDED 2000 SADOWARA-CHO HIROSE WORLD DATA
+  // =========================================================================
+  const WORLD_W = 1280;
+  const WORLD_H = 720;
+  const WEEKDAYS = ['火', '水', '木', '金', '土', '日', '月']; // 2000-08-01 was Tuesday!
+
+  const BG_PATHS = {
+    station:       'assets/backgrounds/station.jpg',
+    hume:          'assets/backgrounds/hume.jpg',
+    pipes:         'assets/backgrounds/pipes.jpg',
+    danchi:        'assets/backgrounds/danchi.jpg',
+    jidokan:       'assets/backgrounds/jidokan.jpg',
+    grass_hill:    'assets/backgrounds/grass_hill.jpg',
+    hisamine:      'assets/backgrounds/hisamine.jpg',
+    hisamine_slope:'assets/backgrounds/hisamine_slope.jpg',
+    bamboo:        'assets/backgrounds/bamboo.jpg',
+    school:        'assets/backgrounds/school.jpg',
+    pool:          'assets/backgrounds/pool.jpg',
+    kindergarten:  'assets/backgrounds/kindergarten.jpg',
+    postoffice:    'assets/backgrounds/postoffice.jpg',
+    kujirakan:     'assets/backgrounds/kujirakan.jpg',
+    ooida:         'assets/backgrounds/ooida.jpg',
+    coop:          'assets/backgrounds/coop.jpg',
+    vacant_lot:    'assets/backgrounds/vacant_lot.jpg',
+    beach:         'assets/backgrounds/beach.jpg',
+    beach_shore:   'assets/backgrounds/beach_shore.jpg',
+    school_gate:   'assets/backgrounds/school_gate.jpg',
+    ichiko:        'assets/backgrounds/ichiko.jpg',
+    meirindo:      'assets/backgrounds/meirindo.jpg',
+    saito_toy:     'assets/backgrounds/saito_toy.jpg'
+  };
+  const BOKU_SPRITE_PATH = 'assets/sprites/boku_sprite.png';
+  const bokuSprite = new Image();
+  bokuSprite.src = BOKU_SPRITE_PATH;
+  const BOKU_ACTIONS_PATH = 'assets/sprites/boku_actions.png';
+  const bokuActions = new Image();
+  bokuActions.src = BOKU_ACTIONS_PATH;
+  const walkDust = [];
+
+
+  const LOCATIONS = {
+    station: {
+      id: 'station',
+      name: 'JR日豊本線 佐土原駅',
+      shortName: '佐土原駅',
+      sub: '赤い庇と茶褐色タイルの駅舎・佐土原町イラストマップのある駅前',
+      walkBounds: { minY: 0.65, maxY: 0.95, minX: 0.06, maxX: 0.94 },
+      walkBand: [
+        { y: 0.65, minX: 0.08, maxX: 0.34 },
+        { y: 0.72, minX: 0.08, maxX: 0.90 },
+        { y: 0.95, minX: 0.06, maxX: 0.94 }
+      ],
+      spawn: { x: 0.46, y: 0.84 },
+      ambient: 'station',
+      exits: [
+        { to: 'danchi',   label: '← 西: 松小路・団地と階段', x: 0.14, y: 0.82 },
+        { to: 'meirindo', label: '↖ 駅前通り: 明林堂書店へ', x: 0.18, y: 0.92 },
+        { to: 'school', label: '↙ 南西: 広瀬小学校へ', x: 0.36, y: 0.93 },
+        { to: 'hume',   label: '↓ 南: 工場脇の道（線路沿い）', x: 0.80, y: 0.93 }
+      ],
+      spots: [
+        { id: 'station_master', name: '佐土原駅の駅員さん', icon: '👮', x: 0.86, y: 0.74, type: 'npc' },
+        { id: 'station_vending', name: '駅舎前の自販機', icon: '🥤', x: 0.56, y: 0.74, type: 'object' },
+        { id: 'hirose_ryokan', name: '佐土原町イラストマップ＆駅前', icon: '🗺️', x: 0.30, y: 0.72, type: 'npc' }
+      ],
+      bugSpots: [
+        { x: 0.14, y: 0.58, pool: ['kumazemi', 'abura', 'tsukutsuku'] },
+        { x: 0.82, y: 0.56, pool: ['shiokara', 'ageha'] },
+        { x: 0.22, y: 0.66, pool: ['abura', 'shouryou'] }
+      ]
+    },
+    hume: {
+      id: 'hume',
+      name: 'ヒューム管工場の脇の道（線路沿い）',
+      shortName: '工場脇の道',
+      sub: '日豊本線の線路と夏草、右手に緑の屋根の工場が続く道',
+      walkBounds: { minY: 0.58, maxY: 0.95, minX: 0.28, maxX: 0.96 },
+      walkBand: [
+        { y: 0.58, minX: 0.77, maxX: 0.86 },
+        { y: 0.72, minX: 0.58, maxX: 0.94 },
+        { y: 0.84, minX: 0.42, maxX: 0.96 },
+        { y: 0.95, minX: 0.28, maxX: 0.96 }
+      ],
+      spawn: { x: 0.66, y: 0.84 },
+      ambient: 'station',
+      exits: [
+        { to: 'station', label: '↑ 北: 佐土原駅へ', x: 0.81, y: 0.61 },
+        { to: 'pipes',   label: '→ 東: コンクリート管の置き場', x: 0.90, y: 0.76 },
+        { to: 'school',  label: '← 西: 広瀬小学校方面', x: 0.38, y: 0.92 },
+        { to: 'ooida',   label: '↓ 南: 大炊田地区へ', x: 0.74, y: 0.94 }
+      ],
+      spots: [
+        { id: 'hume_pipes', name: '工場ヤードの入口をのぞく', icon: '🏭', x: 0.86, y: 0.68, type: 'activity' },
+        { id: 'hume_ditch', name: '線路わきの夏草を調べる', icon: '🌿', x: 0.48, y: 0.82, type: 'object' }
+      ],
+      bugSpots: [
+        { x: 0.36, y: 0.66, pool: ['shouryou', 'higurashi', 'abura'] },
+        { x: 0.56, y: 0.64, pool: ['nokogiri', 'kabuto', 'tamamushi'] },
+        { x: 0.22, y: 0.74, pool: ['oniyanma', 'shiokara'] }
+      ]
+    },
+    pipes: {
+      id: 'pipes',
+      name: 'コンクリート管の置き場（秘密基地）',
+      shortName: 'ヒューム管置き場',
+      sub: '巨大なコンクリート管がずらりと並ぶ子どもたちの探検スポット',
+      walkBounds: { minY: 0.79, maxY: 0.96, minX: 0.06, maxX: 0.94 },
+      walkBand: [
+        { y: 0.79, minX: 0.06, maxX: 0.42 },
+        { y: 0.87, minX: 0.06, maxX: 0.88 },
+        { y: 0.96, minX: 0.06, maxX: 0.94 }
+      ],
+      spawn: { x: 0.40, y: 0.89 },
+      ambient: 'station',
+      exits: [
+        { to: 'hume',  label: '← 西: 工場脇の道へ戻る', x: 0.14, y: 0.86 },
+        { to: 'ooida', label: '→ 南: 大炊田の畑道へ', x: 0.86, y: 0.92 }
+      ],
+      spots: [
+        { id: 'pipes_secret',   name: '積まれたコンクリート管の中をのぞく', icon: '🕳️', x: 0.28, y: 0.83, type: 'activity' },
+        { id: 'pipes_bug_tree', name: 'ヤードの草むらでレア虫を探す', icon: '🪲', x: 0.68, y: 0.88, type: 'activity' }
+      ],
+      bugSpots: [
+        { x: 0.20, y: 0.64, pool: ['nokogiri', 'kabuto', 'miyama'] },
+        { x: 0.58, y: 0.66, pool: ['tamamushi', 'shouryou', 'abura'] },
+        { x: 0.78, y: 0.70, pool: ['oniyanma', 'shiokara'] }
+      ]
+    },
+    danchi: {
+      id: 'danchi',
+      name: '松小路・県営団地と階段（旭町児童館ちかく）',
+      shortName: '松小路・団地',
+      sub: '石垣の階段と自転車置き場、県営団地が並ぶ懐かしい通り',
+      walkBounds: { minY: 0.70, maxY: 0.95, minX: 0.06, maxX: 0.94 },
+      walkBand: [
+        { y: 0.70, minX: 0.06, maxX: 0.34 },
+        { y: 0.80, minX: 0.06, maxX: 0.90 },
+        { y: 0.95, minX: 0.10, maxX: 0.94 }
+      ],
+      spawn: { x: 0.48, y: 0.88 },
+      ambient: 'town',
+      exits: [
+        { to: 'station',    label: '→ 東: 佐土原駅へ', x: 0.86, y: 0.92 },
+        { to: 'jidokan',    label: '← 西: 旭町児童館へ', x: 0.14, y: 0.78 },
+        { to: 'grass_hill', label: '↗ 階段の上: 草の丘・久峰へ', x: 0.86, y: 0.80 },
+        { to: 'school',     label: '↓ 南: 広瀬小学校へ', x: 0.22, y: 0.93 }
+      ],
+      spots: [
+        { id: 'gakudo_hall', name: '旭町児童館（学童）方面', icon: '🏠', x: 0.20, y: 0.74, type: 'activity' },
+        { id: 'kenta_sumo',  name: '広場でケンタと虫相撲！', icon: '🪲', x: 0.64, y: 0.84, type: 'activity' }
+      ],
+      bugSpots: [
+        { x: 0.84, y: 0.52, pool: ['kumazemi', 'abura', 'minmin'] },
+        { x: 0.64, y: 0.60, pool: ['ageha', 'shiokara'] },
+        { x: 0.52, y: 0.66, pool: ['kabuto', 'nokogiri', 'shouryou'] }
+      ]
+    },
+    school: {
+      id: 'school',
+      name: '佐土原町立 広瀬小学校',
+      shortName: '広瀬小学校',
+      sub: '夏休みの静かな校舎とフェンス越しの校庭・大きな木陰',
+      walkBounds: { minY: 0.72, maxY: 0.95, minX: 0.18, maxX: 0.95 },
+      walkBand: [
+        { y: 0.72, minX: 0.76, maxX: 0.95 },
+        { y: 0.82, minX: 0.52, maxX: 0.95 },
+        { y: 0.95, minX: 0.18, maxX: 0.95 }
+      ],
+      spawn: { x: 0.66, y: 0.88 },
+      ambient: 'town',
+      exits: [
+        { to: 'danchi', label: '↑ 北: 松小路・団地へ', x: 0.88, y: 0.74 },
+        { to: 'hisamine', label: '← 西: 久峰総合公園へ', x: 0.28, y: 0.93 },
+        { to: 'school_gate', label: '↗ 広瀬小学校 正門へ', x: 0.88, y: 0.82 },
+        { to: 'pool',   label: '→ プール・ひろせ幼稚園へ', x: 0.90, y: 0.88 },
+        { to: 'ooida', label: '→ 大炊田へ', x: 0.88, y: 0.93 },
+        { to: 'coop',   label: '↓ 南: コープ佐土原へ', x: 0.58, y: 0.94 }
+      ],
+      spots: [
+        { id: 'radio_taiso',    name: '広瀬小の校庭（ラジオ体操）', icon: '📻', x: 0.72, y: 0.80, type: 'activity' },
+        { id: 'hirose_yochien', name: 'フェンス越しの校庭と木陰', icon: '🌻', x: 0.44, y: 0.89, type: 'object' }
+      ],
+      bugSpots: [
+        { x: 0.82, y: 0.50, pool: ['kumazemi', 'minmin', 'tsukutsuku'] },
+        { x: 0.40, y: 0.68, pool: ['ageha', 'shouryou'] },
+        { x: 0.62, y: 0.64, pool: ['abura', 'shiokara'] }
+      ]
+    },
+    hisamine: {
+      id: 'hisamine',
+      name: '久峰総合公園 入口・木陰の道',
+      shortName: '久峰総合公園',
+      sub: '木柵の向こうにクヌギ林と芝生広場が広がる子どもたちの楽園',
+      walkBounds: { minY: 0.74, maxY: 0.95, minX: 0.06, maxX: 0.82 },
+      walkBand: [
+        { y: 0.74, minX: 0.06, maxX: 0.24 },
+        { y: 0.84, minX: 0.06, maxX: 0.52 },
+        { y: 0.95, minX: 0.06, maxX: 0.82 }
+      ],
+      spawn: { x: 0.34, y: 0.88 },
+      ambient: 'town',
+      exits: [
+        { to: 'grass_hill',     label: '← 北東: 松小路の草の丘へ', x: 0.12, y: 0.78 },
+        { to: 'hisamine_slope', label: '↑ 公園の奥: 芝生の斜面へ', x: 0.36, y: 0.86 },
+        { to: 'school',         label: '→ 南東: 広瀬小学校へ', x: 0.72, y: 0.94 }
+      ],
+      spots: [
+        { id: 'hisamine_slope', name: '久峰公園の草すべり＆展望台へ', icon: '🛝', x: 0.48, y: 0.89, type: 'activity' },
+        { id: 'hisamine_woods', name: 'クヌギ林でカブトムシ探し', icon: '🪲', x: 0.24, y: 0.83, type: 'activity' }
+      ],
+      bugSpots: [
+        { x: 0.56, y: 0.52, pool: ['kabuto', 'nokogiri', 'miyama'] },
+        { x: 0.76, y: 0.54, pool: ['tamamushi', 'minmin', 'kumazemi'] },
+        { x: 0.32, y: 0.58, pool: ['ageha', 'higurashi'] }
+      ]
+    },
+    ooida: {
+      id: 'ooida',
+      name: '大炊田（おおいだ）地区 畑と住宅の道',
+      shortName: '大炊田地区',
+      sub: '夏野菜の畑と瓦屋根の民家、遠くに入道雲が湧くのどかな道',
+      walkBounds: { minY: 0.83, maxY: 0.96, minX: 0.06, maxX: 0.94 },
+      walkBand: [
+        { y: 0.83, minX: 0.06, maxX: 0.94 },
+        { y: 0.96, minX: 0.06, maxX: 0.94 }
+      ],
+      spawn: { x: 0.50, y: 0.90 },
+      ambient: 'town',
+      exits: [
+        { to: 'hume',       label: '↑ 北: 工場脇の道へ', x: 0.14, y: 0.86 },
+        { to: 'ichiko',     label: '↗ いちこ食堂の通りへ', x: 0.48, y: 0.85 },
+        { to: 'school', label: '← 広瀬小学校へ', x: 0.32, y: 0.94 },
+        { to: 'vacant_lot', label: '↓ 南: 石崎川ちかくの空き地', x: 0.62, y: 0.94 },
+        { to: 'beach',      label: '→ 南東: 石崎浜へ抜ける道', x: 0.86, y: 0.90 }
+      ],
+      spots: [
+        { id: 'higashi_hoikuen', name: '大炊田の民家と庭先', icon: '🏡', x: 0.68, y: 0.86, type: 'npc' },
+        { id: 'fishing_spot',    name: '大炊田の用水路で釣りをする', icon: '🎣', x: 0.36, y: 0.86, type: 'activity' }
+      ],
+      bugSpots: [
+        { x: 0.26, y: 0.68, pool: ['shiokara', 'oniyanma', 'shouryou'] },
+        { x: 0.14, y: 0.56, pool: ['kumazemi', 'abura', 'ageha'] },
+        { x: 0.44, y: 0.66, pool: ['tsukutsuku', 'higurashi'] }
+      ]
+    },
+    coop: {
+      id: 'coop',
+      name: 'コープ佐土原・シーサイド通り',
+      shortName: 'コープ佐土原',
+      sub: '石崎エリアの買い物スポット・広い駐車場と懐かしい看板',
+      walkBounds: { minY: 0.80, maxY: 0.95, minX: 0.06, maxX: 0.94 },
+      walkBand: [
+        { y: 0.80, minX: 0.08, maxX: 0.92 },
+        { y: 0.95, minX: 0.06, maxX: 0.94 }
+      ],
+      spawn: { x: 0.48, y: 0.88 },
+      ambient: 'town',
+      exits: [
+        { to: 'school', label: '↖ 北西: 広瀬小学校へ', x: 0.14, y: 0.86 },
+        { to: 'vacant_lot', label: '↑ 北東: 川ちかくの空き地へ', x: 0.72, y: 0.83 },
+        { to: 'beach',  label: '→ 東: 石崎浜へ抜ける道', x: 0.88, y: 0.92 }
+      ],
+      spots: [
+        { id: 'ramune', name: '冷たいビー玉ラムネ（100円）', icon: '○', x: 0.30, y: 0.87, type: 'shop' },
+        { id: 'seaside_store', name: 'コープ佐土原（アイス・飲み物）', icon: '🏪', x: 0.50, y: 0.83, type: 'shop' }
+      ],
+      bugSpots: [
+        { x: 0.20, y: 0.66, pool: ['abura', 'shouryou'] },
+        { x: 0.82, y: 0.68, pool: ['shiokara', 'ageha'] }
+      ]
+    },
+    beach: {
+      id: 'beach',
+      name: '石崎浜へ抜ける砂利道・日向灘',
+      shortName: '石崎浜の道',
+      sub: '松林と夏草のあいだを海へまっすぐ抜ける白い砂利道',
+      walkBounds: { minY: 0.60, maxY: 0.96, minX: 0.22, maxX: 0.94 },
+      walkBand: [
+        { y: 0.60, minX: 0.36, maxX: 0.52 },
+        { y: 0.75, minX: 0.30, maxX: 0.64 },
+        { y: 0.88, minX: 0.25, maxX: 0.86 },
+        { y: 0.96, minX: 0.22, maxX: 0.94 }
+      ],
+      spawn: { x: 0.48, y: 0.86 },
+      ambient: 'beach',
+      exits: [
+        { to: 'beach_shore', label: '↑ 奥: 石崎浜・日向灘の砂浜へ', x: 0.44, y: 0.62 },
+        { to: 'vacant_lot',  label: '← 北西: 空き地へ戻る', x: 0.30, y: 0.92 },
+        { to: 'coop',        label: '→ 西: コープ佐土原へ', x: 0.82, y: 0.92 }
+      ],
+      spots: [
+        { id: 'beach_ranger', name: 'ウミガメ監視員さん', icon: '🐢', x: 0.44, y: 0.66, type: 'npc' },
+        { id: 'beach_comb',   name: '海辺の砂利道で宝さがし', icon: '🐚', x: 0.58, y: 0.82, type: 'activity' }
+      ],
+      bugSpots: [
+        { x: 0.22, y: 0.62, pool: ['kumazemi', 'tsukutsuku'] },
+        { x: 0.66, y: 0.70, pool: ['sunagani', 'shouryou'] },
+        { x: 0.46, y: 0.62, pool: ['shiokara', 'sunagani'] }
+      ]
+    }
+,
+    pool: {
+      id: 'pool',
+      name: '広瀬小学校 プールと門',
+      shortName: '小学校プール',
+      sub: '夏休みのプール開放！塩素のにおいと青い水面・タイヤ遊具',
+      walkBounds: { minY: 0.82, maxY: 0.96, minX: 0.06, maxX: 0.94 },
+      walkBand: [
+        { y: 0.82, minX: 0.06, maxX: 0.44 },
+        { y: 0.90, minX: 0.06, maxX: 0.94 },
+        { y: 0.96, minX: 0.06, maxX: 0.94 }
+      ],
+      spawn: { x: 0.34, y: 0.91 },
+      ambient: 'town',
+      exits: [
+        { to: 'school',       label: '← 西: 広瀬小学校 校舎前へ', x: 0.12, y: 0.88 },
+        { to: 'kindergarten', label: '→ 東: ひろせ幼稚園へ', x: 0.88, y: 0.93 }
+      ],
+      spots: [
+        { id: 'pool_gate',  name: '夏休み開放プールで泳ぐ！', icon: '🏊', x: 0.20, y: 0.84, type: 'activity' },
+        { id: 'pool_tires', name: '校庭のタイヤ遊具をのぞく', icon: '🌳', x: 0.72, y: 0.91, type: 'object' }
+      ],
+      bugSpots: [
+        { x: 0.76, y: 0.54, pool: ['kumazemi', 'abura', 'minmin'] },
+        { x: 0.88, y: 0.68, pool: ['shiokara', 'oniyanma'] }
+      ]
+    },
+    jidokan: {
+      id: 'jidokan',
+      name: '旭町児童館（学童）入口',
+      shortName: '旭町児童館',
+      sub: '黄色い看板と掲示板、夏休みの子どもたちが集まる学童',
+      walkBounds: { minY: 0.75, maxY: 0.95, minX: 0.08, maxX: 0.94 },
+      walkBand: [
+        { y: 0.75, minX: 0.14, maxX: 0.84 },
+        { y: 0.95, minX: 0.08, maxX: 0.94 }
+      ],
+      spawn: { x: 0.50, y: 0.88 },
+      ambient: 'town',
+      exits: [
+        { to: 'danchi',     label: '← 東: 松小路・団地へ', x: 0.14, y: 0.92 },
+        { to: 'grass_hill', label: '→ 南: 松小路の草の丘へ', x: 0.88, y: 0.90 }
+      ],
+      spots: [
+        { id: 'gakudo_hall',   name: '旭町児童館の中で涼む・将棋', icon: '🏠', x: 0.42, y: 0.78, type: 'activity' },
+        { id: 'jidokan_board', name: '児童館の夏休み掲示板を見る', icon: '📋', x: 0.69, y: 0.78, type: 'object' }
+      ],
+      bugSpots: [
+        { x: 0.84, y: 0.58, pool: ['kumazemi', 'abura', 'ageha'] },
+        { x: 0.78, y: 0.68, pool: ['shouryou', 'shiokara'] }
+      ]
+    },
+    kindergarten: {
+      id: 'kindergarten',
+      name: 'ひろせ幼稚園 門と園庭',
+      shortName: 'ひろせ幼稚園',
+      sub: 'パステルカラーの壁と緑の階段が懐かしいひろせ幼稚園',
+      walkBounds: { minY: 0.79, maxY: 0.95, minX: 0.06, maxX: 0.94 },
+      walkBand: [
+        { y: 0.79, minX: 0.06, maxX: 0.94 },
+        { y: 0.95, minX: 0.06, maxX: 0.94 }
+      ],
+      spawn: { x: 0.46, y: 0.88 },
+      ambient: 'town',
+      exits: [
+        { to: 'pool',       label: '← 西: 小学校プールへ', x: 0.12, y: 0.90 },
+        { to: 'postoffice', label: '→ 東: 広瀬郵便局へ', x: 0.88, y: 0.90 }
+      ],
+      spots: [
+        { id: 'hirose_yochien', name: 'ひろせ幼稚園の入口をのぞく', icon: '🌻', x: 0.36, y: 0.81, type: 'object' }
+      ],
+      bugSpots: [
+        { x: 0.62, y: 0.58, pool: ['ageha', 'abura', 'kumazemi'] },
+        { x: 0.86, y: 0.68, pool: ['shouryou', 'shiokara'] }
+      ]
+    },
+    postoffice: {
+      id: 'postoffice',
+      name: '広瀬郵便局と裏山',
+      shortName: '広瀬郵便局',
+      sub: '赤い郵便ポストと緑の裏山がすぐ後ろに迫る町の郵便局',
+      walkBounds: { minY: 0.76, maxY: 0.96, minX: 0.06, maxX: 0.82 },
+      walkBand: [
+        { y: 0.76, minX: 0.06, maxX: 0.24 },
+        { y: 0.86, minX: 0.06, maxX: 0.50 },
+        { y: 0.96, minX: 0.06, maxX: 0.82 }
+      ],
+      spawn: { x: 0.28, y: 0.89 },
+      ambient: 'town',
+      exits: [
+        { to: 'kindergarten', label: '← 西: ひろせ幼稚園へ', x: 0.11, y: 0.80 },
+        { to: 'saito_toy', label: '↓ おもちゃのさいとうへ', x: 0.32, y: 0.95 },
+        { to: 'kujirakan',    label: '→ 北: くじら館（図書館）へ', x: 0.68, y: 0.94 }
+      ],
+      spots: [
+        { id: 'postbox_letter', name: '赤いポストから暑中見舞いを出す', icon: '📮', x: 0.20, y: 0.80, type: 'activity' }
+      ],
+      bugSpots: [
+        { x: 0.84, y: 0.50, pool: ['kumazemi', 'minmin', 'kabuto'] },
+        { x: 0.76, y: 0.62, pool: ['abura', 'tsukutsuku'] }
+      ]
+    },
+    kujirakan: {
+      id: 'kujirakan',
+      name: '佐土原総合文化センター（くじら館）',
+      shortName: 'くじら館',
+      sub: '石垣と木柵の上にある広瀬の文化センター・涼しい図書館',
+      walkBounds: { minY: 0.72, maxY: 0.96, minX: 0.06, maxX: 0.94 },
+      walkBand: [
+        { y: 0.72, minX: 0.06, maxX: 0.32 },
+        { y: 0.82, minX: 0.06, maxX: 0.94 },
+        { y: 0.96, minX: 0.06, maxX: 0.94 }
+      ],
+      spawn: { x: 0.50, y: 0.88 },
+      ambient: 'town',
+      exits: [
+        { to: 'postoffice', label: '← 南: 広瀬郵便局へ', x: 0.14, y: 0.82 },
+        { to: 'danchi',     label: '→ 東: 松小路・団地へ', x: 0.88, y: 0.88 }
+      ],
+      spots: [
+        { id: 'kujirakan_lib', name: 'くじら館の涼しい図書館で自由研究', icon: '📚', x: 0.64, y: 0.83, type: 'activity' }
+      ],
+      bugSpots: [
+        { x: 0.14, y: 0.58, pool: ['kumazemi', 'abura'] },
+        { x: 0.24, y: 0.66, pool: ['ageha', 'shiokara'] }
+      ]
+    },
+    hisamine_slope: {
+      id: 'hisamine_slope',
+      name: '久峰総合公園 芝生の斜面',
+      shortName: '久峰の芝生斜面',
+      sub: '真夏の太陽に輝く緑の斜面！段ボール草すべりの聖地',
+      walkBounds: { minY: 0.63, maxY: 0.96, minX: 0.06, maxX: 0.94 },
+      walkBand: [
+        { y: 0.63, minX: 0.20, maxX: 0.92 },
+        { y: 0.78, minX: 0.08, maxX: 0.94 },
+        { y: 0.96, minX: 0.06, maxX: 0.94 }
+      ],
+      spawn: { x: 0.50, y: 0.84 },
+      ambient: 'town',
+      exits: [
+        { to: 'hisamine', label: '← 西: 久峰公園 入口へ', x: 0.14, y: 0.90 },
+        { to: 'bamboo',   label: '→ 奥: 久峰の竹林の小道へ', x: 0.86, y: 0.68 }
+      ],
+      spots: [
+        { id: 'hisamine_slope', name: '段ボールで芝生の斜面を草すべり！', icon: '🛝', x: 0.42, y: 0.67, type: 'activity' },
+        { id: 'hisamine_woods', name: '木陰のクヌギ林でカブトムシ探し', icon: '🪲', x: 0.74, y: 0.67, type: 'activity' }
+      ],
+      bugSpots: [
+        { x: 0.34, y: 0.52, pool: ['kabuto', 'nokogiri', 'shouryou'] },
+        { x: 0.66, y: 0.52, pool: ['miyama', 'tamamushi', 'minmin'] },
+        { x: 0.84, y: 0.56, pool: ['kumazemi', 'ageha'] }
+      ]
+    },
+    bamboo: {
+      id: 'bamboo',
+      name: '久峰・竹林の小道',
+      shortName: '竹林の小道',
+      sub: '背の高い青竹と木漏れ日、石段の横を抜けるひんやり秘密の小道',
+      walkBounds: { minY: 0.62, maxY: 0.96, minX: 0.22, maxX: 0.58 },
+      walkBand: [
+        { y: 0.62, minX: 0.38, maxX: 0.50 },
+        { y: 0.78, minX: 0.32, maxX: 0.54 },
+        { y: 0.96, minX: 0.22, maxX: 0.58 }
+      ],
+      spawn: { x: 0.42, y: 0.84 },
+      ambient: 'town',
+      exits: [
+        { to: 'hisamine_slope', label: '↑ 奥: 久峰の芝生斜面へ', x: 0.44, y: 0.64 },
+        { to: 'hisamine',       label: '↓ 手前: 久峰公園 入口へ', x: 0.38, y: 0.94 }
+      ],
+      spots: [
+        { id: 'bamboo_hunt', name: '竹林の木陰でレア虫＆草笛づくり', icon: '🎋', x: 0.48, y: 0.76, type: 'activity' }
+      ],
+      bugSpots: [
+        { x: 0.26, y: 0.54, pool: ['miyama', 'nokogiri', 'higurashi'] },
+        { x: 0.64, y: 0.56, pool: ['kabuto', 'tamamushi', 'minmin'] },
+        { x: 0.46, y: 0.58, pool: ['oniyanma', 'tsukutsuku'] }
+      ]
+    },
+    grass_hill: {
+      id: 'grass_hill',
+      name: '松小路・草の丘とカーブ道',
+      shortName: '松小路の草の丘',
+      sub: '石垣の上に緑の草の丘と階段が続く、風の気持ちいい坂道',
+      walkBounds: { minY: 0.60, maxY: 0.96, minX: 0.06, maxX: 0.90 },
+      walkBand: [
+        { y: 0.60, minX: 0.18, maxX: 0.28 },
+        { y: 0.76, minX: 0.08, maxX: 0.52 },
+        { y: 0.96, minX: 0.06, maxX: 0.90 }
+      ],
+      spawn: { x: 0.36, y: 0.86 },
+      ambient: 'town',
+      exits: [
+        { to: 'danchi',   label: '↑ 奥: 松小路・団地へ', x: 0.22, y: 0.62 },
+        { to: 'jidokan',  label: '← 左: 旭町児童館へ', x: 0.12, y: 0.88 },
+        { to: 'hisamine', label: '→ 右: 久峰総合公園へ', x: 0.78, y: 0.94 }
+      ],
+      spots: [
+        { id: 'grass_hill_climb', name: '草の丘の上から広瀬の町を見渡す', icon: '⛰️', x: 0.50, y: 0.84, type: 'activity' }
+      ],
+      bugSpots: [
+        { x: 0.68, y: 0.46, pool: ['shouryou', 'ageha', 'shiokara'] },
+        { x: 0.82, y: 0.52, pool: ['kumazemi', 'tsukutsuku'] }
+      ]
+    },
+    vacant_lot: {
+      id: 'vacant_lot',
+      name: '石崎川ちかくの空き地',
+      shortName: '川ちかくの空き地',
+      sub: '夏草と野の花が咲くロープ柵の空き地・子どもたちの遊び場',
+      walkBounds: { minY: 0.68, maxY: 0.96, minX: 0.06, maxX: 0.94 },
+      walkBand: [
+        { y: 0.68, minX: 0.16, maxX: 0.92 },
+        { y: 0.82, minX: 0.08, maxX: 0.94 },
+        { y: 0.96, minX: 0.06, maxX: 0.94 }
+      ],
+      spawn: { x: 0.50, y: 0.84 },
+      ambient: 'town',
+      exits: [
+        { to: 'ooida', label: '↑ 奥の道: 大炊田地区へ', x: 0.28, y: 0.70 },
+        { to: 'coop',  label: '← 左: コープ佐土原へ', x: 0.12, y: 0.90 },
+        { to: 'beach', label: '→ 右: 石崎浜へ抜ける道', x: 0.88, y: 0.90 }
+      ],
+      spots: [
+        { id: 'vacant_base', name: '空き地の草むらでバッタ＆宝さがし', icon: '🌼', x: 0.58, y: 0.78, type: 'activity' }
+      ],
+      bugSpots: [
+        { x: 0.44, y: 0.72, pool: ['shouryou', 'ageha', 'abura'] },
+        { x: 0.76, y: 0.76, pool: ['shiokara', 'oniyanma', 'tsukutsuku'] }
+      ]
+    }
+,
+    beach_shore: {
+      id: 'beach_shore',
+      name: '石崎浜・日向灘の砂浜',
+      shortName: '石崎浜の砂浜',
+      sub: '果てしなく一直線に続く日向灘の砂浜と入道雲、白い波打ち際',
+      walkBounds: { minY: 0.56, maxY: 0.96, minX: 0.06, maxX: 0.82 },
+      walkBand: [
+        { y: 0.56, minX: 0.06, maxX: 0.38 },
+        { y: 0.72, minX: 0.06, maxX: 0.50 },
+        { y: 0.86, minX: 0.06, maxX: 0.68 },
+        { y: 0.96, minX: 0.06, maxX: 0.82 }
+      ],
+      spawn: { x: 0.34, y: 0.82 },
+      ambient: 'beach',
+      exits: [
+        { to: 'beach', label: '← 松林の砂利道へ戻る', x: 0.14, y: 0.90 }
+      ],
+      spots: [
+        { id: 'beach_ranger', name: 'ウミガメ監視員さん', icon: '🐢', x: 0.24, y: 0.66, type: 'npc' },
+        { id: 'beach_comb',   name: '波打ち際で桜貝＆シーグラス探し', icon: '🐚', x: 0.54, y: 0.84, type: 'activity' }
+      ],
+      bugSpots: [
+        { x: 0.16, y: 0.58, pool: ['sunagani', 'shiokara'] },
+        { x: 0.58, y: 0.88, pool: ['sunagani'] },
+        { x: 0.42, y: 0.74, pool: ['shiokara', 'sunagani'] }
+      ]
+    }
+,
+    meirindo: {
+      id: 'meirindo',
+      name: '明林堂書店 佐土原店（松小路）',
+      shortName: '明林堂書店',
+      sub: '赤と白の大きな看板！夏休みのマンガや昆虫図鑑がそろう本屋さん',
+      walkBounds: { minY: 0.70, maxY: 0.96, minX: 0.06, maxX: 0.94 },
+      walkBand: [
+        { y: 0.70, minX: 0.08, maxX: 0.74 },
+        { y: 0.84, minX: 0.06, maxX: 0.94 },
+        { y: 0.96, minX: 0.06, maxX: 0.94 }
+      ],
+      spawn: { x: 0.46, y: 0.84 },
+      ambient: 'town',
+      exits: [
+        { to: 'danchi',  label: '← 西: 松小路・団地へ', x: 0.12, y: 0.90 },
+        { to: 'station', label: '→ 東: 佐土原駅へ', x: 0.88, y: 0.90 }
+      ],
+      spots: [
+        { id: 'meirindo_books',   name: '明林堂書店でマンガ・図鑑を見る', icon: '📚', x: 0.28, y: 0.73, type: 'shop' },
+        { id: 'meirindo_vending', name: '店先の自販機でひと休み', icon: '🥤', x: 0.60, y: 0.73, type: 'object' }
+      ],
+      bugSpots: [
+        { x: 0.70, y: 0.50, pool: ['kumazemi', 'abura'] },
+        { x: 0.16, y: 0.66, pool: ['ageha', 'shouryou'] }
+      ]
+    },
+    saito_toy: {
+      id: 'saito_toy',
+      name: 'おもちゃのさいとう（下田島）',
+      shortName: 'おもちゃのさいとう',
+      sub: '黄色と赤のテントにガチャガチャが並ぶ、広瀬の子どもたちの聖地！',
+      walkBounds: { minY: 0.72, maxY: 0.96, minX: 0.06, maxX: 0.84 },
+      walkBand: [
+        { y: 0.72, minX: 0.06, maxX: 0.32 },
+        { y: 0.84, minX: 0.06, maxX: 0.68 },
+        { y: 0.96, minX: 0.06, maxX: 0.84 }
+      ],
+      spawn: { x: 0.36, y: 0.88 },
+      ambient: 'town',
+      exits: [
+        { to: 'school_gate', label: '← 西: 広瀬小学校 正門へ', x: 0.12, y: 0.82 },
+        { to: 'postoffice', label: '↑ 広瀬郵便局へ', x: 0.24, y: 0.94 }
+      ],
+      spots: [
+        { id: 'saito_inside', name: 'おもちゃのさいとうの店内を見る', icon: '🪁', x: 0.54, y: 0.86, type: 'shop' },
+        { id: 'saito_gacha',  name: '店先のガチャガチャを回す（¥100）', icon: '🎁', x: 0.76, y: 0.92, type: 'shop' }
+      ],
+      bugSpots: [
+        { x: 0.24, y: 0.60, pool: ['kumazemi', 'abura', 'ageha'] }
+      ]
+    },
+    school_gate: {
+      id: 'school_gate',
+      name: '広瀬小学校 正門',
+      shortName: '広瀬小 正門',
+      sub: 'ワシントンヤシと花壇、大きな木陰が迎えてくれる広瀬小の正門',
+      walkBounds: { minY: 0.62, maxY: 0.96, minX: 0.06, maxX: 0.68 },
+      walkBand: [
+        { y: 0.62, minX: 0.24, maxX: 0.44 },
+        { y: 0.78, minX: 0.16, maxX: 0.54 },
+        { y: 0.96, minX: 0.06, maxX: 0.68 }
+      ],
+      spawn: { x: 0.34, y: 0.86 },
+      ambient: 'town',
+      exits: [
+        { to: 'school',    label: '↑ 奥: 広瀬小学校 校庭へ', x: 0.34, y: 0.64 },
+        { to: 'saito_toy', label: '→ 東: おもちゃのさいとうへ', x: 0.60, y: 0.93 }
+      ],
+      spots: [
+        { id: 'school_flowerbed', name: '正門の花壇とワシントンヤシ', icon: '🌴', x: 0.50, y: 0.82, type: 'object' }
+      ],
+      bugSpots: [
+        { x: 0.66, y: 0.48, pool: ['kumazemi', 'minmin', 'tsukutsuku'] },
+        { x: 0.76, y: 0.68, pool: ['ageha', 'shouryou'] }
+      ]
+    },
+    ichiko: {
+      id: 'ichiko',
+      name: 'いちこ食堂の通り（下田島）',
+      shortName: 'いちこ食堂の通り',
+      sub: '赤い屋根のトタン小屋と「いちこ食堂」の看板が立つ静かな一本道',
+      walkBounds: { minY: 0.58, maxY: 0.96, minX: 0.18, maxX: 0.88 },
+      walkBand: [
+        { y: 0.58, minX: 0.35, maxX: 0.41 },
+        { y: 0.74, minX: 0.29, maxX: 0.56 },
+        { y: 0.96, minX: 0.18, maxX: 0.88 }
+      ],
+      spawn: { x: 0.44, y: 0.86 },
+      ambient: 'town',
+      exits: [
+        { to: 'ooida', label: '↑ 奥: 大炊田地区へ', x: 0.38, y: 0.60 },
+        { to: 'hume',  label: '← 手前: 工場脇の道へ', x: 0.26, y: 0.93 }
+      ],
+      spots: [
+        { id: 'ichiko_diner', name: 'いちこ食堂でかき氷を食べる（¥100）', icon: '🍧', x: 0.50, y: 0.73, type: 'shop' }
+      ],
+      bugSpots: [
+        { x: 0.18, y: 0.76, pool: ['shouryou', 'ageha', 'abura'] },
+        { x: 0.66, y: 0.62, pool: ['kumazemi', 'tsukutsuku'] }
+      ]
+    }
+  };
+
+  // Insects database (14 Miyazaki summer species)
+  const BUG_DB = {
+    abura:     { id: 'abura',     name: 'アブラゼミ',       icon: '🦗', color: '#8a5a2b', minMm: 52, maxMm: 62, rarity: 1, sumo: false, power: 10, diff: 1, periods: ['morning','noon'], desc: 'ジリジリと真夏の太陽みたいに鳴く定番のセミ。佐土原のあちこちにいる。' },
+    kumazemi:  { id: 'kumazemi',  name: 'クマゼミ',         icon: '🪰', color: '#2b2b2b', minMm: 60, maxMm: 72, rarity: 1, sumo: false, power: 15, diff: 1, periods: ['morning','noon'], desc: '「シャアシャアシャア！」と宮崎の午前中を支配する大型のセミ。' },
+    minmin:    { id: 'minmin',    name: 'ミンミンゼミ',     icon: '🦟', color: '#3b8c52', minMm: 55, maxMm: 65, rarity: 2, sumo: false, power: 14, diff: 2, periods: ['morning','noon'], desc: '緑と黒の模様が美しいセミ。久峰の林や学校の大きな木で鳴く。' },
+    tsukutsuku:{ id: 'tsukutsuku',name: 'ツクツクボウシ',   icon: '🦗', color: '#5c7a3d', minMm: 42, maxMm: 50, rarity: 2, sumo: false, power: 12, diff: 2, periods: ['noon','evening'], desc: '「オーシーツクツク」と夏の後半を感じさせる素早いセミ。' },
+    higurashi: { id: 'higurashi', name: 'ヒグラシ',         icon: '🍂', color: '#a86432', minMm: 45, maxMm: 55, rarity: 3, sumo: false, power: 18, diff: 2, periods: ['morning','evening','night'], desc: '「カナカナカナ…」と夕暮れの佐土原に切なく響く声の持ち主。' },
+    shouryou:  { id: 'shouryou',  name: 'ショウリョウバッタ',icon: '🦗', color: '#52a33a', minMm: 48, maxMm: 85, rarity: 1, sumo: false, power: 12, diff: 1, periods: ['morning','noon','evening'], desc: '細長い体でピョーンと跳ねるバッタ。草むらの常連さん。' },
+    shiokara:  { id: 'shiokara',  name: 'シオカラトンボ',   icon: '蜻', color: '#6ea8cf', minMm: 48, maxMm: 58, rarity: 1, sumo: false, power: 16, diff: 2, periods: ['morning','noon','evening'], desc: '水色の粉を吹いた体が涼しげ。用水路や石崎川の上をスイスイ飛ぶ。' },
+    oniyanma:  { id: 'oniyanma',  name: 'オニヤンマ',       icon: '🐝', color: '#e0b81d', minMm: 92, maxMm: 112, rarity: 3, sumo: false, power: 30, diff: 3, periods: ['morning','noon','evening'], desc: '日本最大のトンボ！黒と黄色の縞模様で石崎川の縄張りをパトロール。' },
+    ageha:     { id: 'ageha',     name: 'ナミアゲハ',       icon: '🦋', color: '#f2d349', minMm: 65, maxMm: 88, rarity: 1, sumo: false, power: 10, diff: 2, periods: ['morning','noon'], desc: '朝顔や庭先をひらひら舞う鮮やかなチョウ。' },
+    kabuto:    { id: 'kabuto',    name: 'カブトムシ',       icon: '🪲', color: '#4f2414', minMm: 62, maxMm: 84, rarity: 3, sumo: true,  power: 78, diff: 3, periods: ['morning','evening','night','noon'], desc: '久峰公園のクヌギ林の王者！立派な角で虫相撲でも大活躍。' },
+    nokogiri:  { id: 'nokogiri',  name: 'ノコギリクワガタ', icon: '🪲', color: '#7a2515', minMm: 52, maxMm: 72, rarity: 3, sumo: true,  power: 72, diff: 3, periods: ['morning','noon','evening','night'], desc: '大きく湾曲した「水牛」型の大アゴがかっこいい赤茶色のクワガタ。' },
+    miyama:    { id: 'miyama',    name: 'ミヤマクワガタ',   icon: '🪲', color: '#5c4020', minMm: 58, maxMm: 76, rarity: 4, sumo: true,  power: 85, diff: 4, periods: ['morning','evening','night'], desc: '頭に冠のような張り出しがあるレアなクワガタ。涼しい木陰に潜む。' },
+    tamamushi: { id: 'tamamushi', name: 'ヤマトタマムシ',   icon: '✨', color: '#1fb878', minMm: 32, maxMm: 42, rarity: 4, sumo: false, power: 40, diff: 4, periods: ['noon'], desc: '真夏の強い日差しの中で虹色に輝く宝石みたいな甲虫！見つけたら超ラッキー。' },
+    sunagani:  { id: 'sunagani',  name: 'スナガニ',         icon: '🦀', color: '#d9b589', minMm: 22, maxMm: 36, rarity: 2, sumo: false, power: 22, diff: 2, periods: ['morning','noon','evening'], desc: '石崎浜の砂浜を猛スピードで横走りする小さなカニ。' }
+  };
+
+  // Fish database (Ishizaki River)
+  const FISH_DB = [
+    { id: 'oikawa',   name: 'オイカワ',     minCm: 10, maxCm: 16, rarity: 1, weight: 30, desc: '石崎川の浅瀬でキラッと光るきれいな川魚。' },
+    { id: 'haya',     name: 'カワムツ（ハヤ）', minCm: 11, maxCm: 18, rarity: 1, weight: 28, desc: '元気いっぱいにウキを引く川釣りの定番。' },
+    { id: 'tenaga',   name: 'テナガエビ',   minCm: 8,  maxCm: 15, rarity: 2, weight: 16, desc: '長いハサミを持った川エビ。唐揚げにすると絶品らしい。' },
+    { id: 'ayu',      name: 'アユ',         minCm: 16, maxCm: 24, rarity: 3, weight: 12, desc: 'スイカの香りがする清流の女王！引きがとても強い。' },
+    { id: 'koi',      name: 'マゴイ',       minCm: 35, maxCm: 58, rarity: 3, weight: 7,  desc: '橋の下に潜んでいた大物！竿が大きくしなる。' },
+    { id: 'unagi',    name: 'ニホンウナギ', minCm: 42, maxCm: 68, rarity: 4, weight: 4,  desc: '夕方の石崎川に現れる幻のヌシ級ウナギ！' },
+    { id: 'can',      name: '懐かしい空き缶', minCm: 12, maxCm: 12, rarity: 1, weight: 3,  desc: '昔のデザインのスチール缶。川をきれいにしよう。' }
+  ];
+
+  // Collectibles
+  const COLLECTION_META = {
+    ticket_nichirin: { name: '佐土原駅 硬券ふう記念きっぷ', icon: '🎫', desc: '2000年8月1日・JR日豊本線 佐土原駅下車。赤い庇の駅舎の思い出。' },
+    ramune_cap:      { name: 'コープ佐土原のビー玉ラムネ', icon: '🫧', desc: 'コープ佐土原で飲んだ冷たいラムネのビー玉。' },
+    hume_marble:     { name: 'ヒューム管工場の忘れビー玉', icon: '🔮', desc: '少し怖いヒューム管工場の横で度胸試しして見つけた古いビー玉。' },
+    seaside_ice:     { name: 'シーサイド佐土原の当たり棒', icon: '🍧', desc: 'シーサイド佐土原で買ったソーダアイスの当たり棒！夏の大当たり。' },
+    seaglass:        { name: '石崎浜のシーグラス',         icon: '💎', desc: '日向灘の波に丸く磨かれたエメラルド色のガラス片。' },
+    shell:           { name: '日向灘の桜貝',               icon: '🐚', desc: '石崎浜の波打ち際で見つけた薄桃色のきれいな貝殻。' },
+    sumo_medal:      { name: '団地公園ムシ相撲チャンピオン証', icon: '🏆', desc: '団地のブランコ公園でケンタに勝利した証の王冠バッジ！' },
+    shrine_omikuji:  { name: '広瀬神社の夏のおみくじ（大吉）', icon: '⛩️', desc: 'セミの声と木漏れ日の広瀬神社で引いた大吉のおみくじ。' },
+    hisamine_acorn:  { name: '久峰公園の大きなクヌギドングリ', icon: '🌰', desc: '久峰総合公園のクヌギ林で拾ったツヤツヤの大きなドングリ。' },
+    pool_card:       { name: '広瀬小 夏休みプール開放カード', icon: '🏊', desc: '広瀬小学校のプール開放で押してもらった青い出席ハンコ！' },
+    postcard_summer: { name: '佐土原広瀬郵便局の風景印ハガキ', icon: '📮', desc: '広瀬郵便局の赤いポストから出した暑中見舞いの記念スタンプ。' },
+    bamboo_whistle:  { name: '久峰の竹林で作った草笛', icon: '🎋', desc: '久峰のひんやりした竹林の小道で吹いた涼しい音の草笛。' },
+    meirindo_book:   { name: '明林堂書店の夏休みマンガ号', icon: '📖', desc: '佐土原駅ちかくの明林堂書店で買ったワクワクの夏休み特大号！' },
+    saito_gacha_toy: { name: 'おもちゃのさいとうのガチャガチャ', icon: '🤖', desc: '店先のガチャガチャを100円で回して出たキラキラのミニフィギュア！' },
+    ichiko_ice:      { name: 'いちこ食堂のいちごかき氷', icon: '🍧', desc: '下田島のいちこ食堂で食べた、シロップたっぷりの冷たいかき氷。' }
+  };
+
+  // =========================================================================
+  // 2. GAME STATE & RESPONSIVE CAMERA
+  // =========================================================================
+  const state = {
+    started: false,
+    secrets:{},trail:['station'],postWait:-1,
+    branch:-1, finished:false,
+    visited: ['station'],
+    route: ['station'],
+    day: 1,               // 1..31 (August 2000)
+    timeMinutes: 480,     // 08:00 (420=7:00 .. 1170=19:30)
+    locationId: 'station',
+    money: 500,
+    player: {
+      x: 0.48, y: 0.84,
+      targetX: 0.48, targetY: 0.84,
+      facing: 1,
+      walkPhase: 0,
+      moving: false,
+      netSwing: 0
+    },
+    activeBugs: [],
+    caughtBugs: [],
+    caughtFish: [],
+    collection: ['ticket_nichirin'],
+    radioStamps: [],
+    diary: [],
+    todayEvents: ['特急にちりんを降りて、JR佐土原駅についた！'],
+    bugSumoWins: 0,
+    kujiraEaten: 0,
+    eveningPrompted: false,
+    soundMuted: false,
+    pendingAction: null,
+    modalOpen: false,
+    dialogueOpen: false,
+    minigameActive: false,
+    keys: {},
+    tapRipple: null       // { x, y, life }
+  };
+
+  // Camera state for responsive mobile panning
+  const cam = {
+    cssW: 1280,
+    cssH: 720,
+    scale: 1,
+    x: 0,           // offset in world pixels (0 .. maxPanX)
+    maxPanX: 0,
+    manualPanTimer: 0,
+    dragging: false,
+    dragMoved: false,
+    dragStartX: 0,
+    dragStartY: 0,
+    dragCamStartX: 0
+  };
+
+  // Preload images
+  const bgImages = {};
+  Object.entries(BG_PATHS).forEach(([key, src]) => {
+    const img = new Image();
+    img.src = src;
+    bgImages[key] = img;
+  });
+
+  // =========================================================================
+  // 3. WEB AUDIO API SYNTHESIZED SUMMER SOUNDSCAPE
+  // =========================================================================
+  const Sound = {
+    ctx: null,
+    ambTimer: null,
+    init() {
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        return;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      this.startAmbientLoop();
+    },
+    playTone(freq, dur, type = 'sine', vol = 0.08, slideTo = null) {
+      if (state.soundMuted || !this.ctx) return;
+      try {
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(vol, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      } catch (e) {}
+    },
+    playNoise(dur, filterFreq, vol = 0.04, q = 1.5) {
+      if (state.soundMuted || !this.ctx) return;
+      try {
+        const sr = this.ctx.sampleRate;
+        const buf = this.ctx.createBuffer(1, Math.floor(sr * dur), sr);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = filterFreq;
+        filter.Q.value = q;
+        const gain = this.ctx.createGain();
+        const t = this.ctx.currentTime;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(vol, t + dur * 0.2);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        src.connect(filter).connect(gain).connect(this.ctx.destination);
+        src.start(t);
+      } catch (e) {}
+    },
+    sfxStep() { this.playNoise(0.05, 500, 0.02, 1.0); },
+    sfxSwing() { this.playNoise(0.16, 1200, 0.08, 0.8); },
+    sfxCatch() {
+      this.playTone(523, 0.12, 'triangle', 0.12);
+      setTimeout(() => this.playTone(659, 0.12, 'triangle', 0.12), 100);
+      setTimeout(() => this.playTone(784, 0.25, 'triangle', 0.14), 200);
+    },
+    sfxMiss() { this.playTone(260, 0.22, 'sawtooth', 0.07, 150); },
+    sfxSplash() { this.playNoise(0.28, 850, 0.07, 1.2); this.playTone(320, 0.12, 'sine', 0.06, 520); },
+    sfxCrossing() {
+      this.playTone(780, 0.18, 'square', 0.035);
+      setTimeout(() => this.playTone(780, 0.18, 'square', 0.035), 350);
+    },
+    sfxChime() {
+      const notes = [392, 440, 392, 330, 294];
+      notes.forEach((n, i) => setTimeout(() => this.playTone(n, 0.45, 'sine', 0.08), i * 380));
+    },
+    sfxCicada(isHigurashi) {
+      if (isHigurashi) {
+        for (let i = 0; i < 4; i++) {
+          setTimeout(() => this.playTone(3200, 0.09, 'sine', 0.018, 2500), i * 190);
+        }
+      } else {
+        this.playNoise(0.65, 4400, 0.016, 3.2);
+      }
+    },
+    startAmbientLoop() {
+      if (this.ambTimer) clearInterval(this.ambTimer);
+      this.ambTimer = setInterval(() => {
+        if (!state.started || state.soundMuted || !this.ctx) return;
+        const p = getTimePeriod();
+        const loc = LOCATIONS[state.locationId];
+        if (loc.ambient === 'beach') {
+          this.playNoise(1.4, 420, 0.022, 0.7);
+        } else if (loc.ambient === 'river') {
+          this.playNoise(1.1, 1100, 0.016, 0.9);
+        }
+        if (p === 'morning' || p === 'noon') {
+          if (Math.random() < 0.65) this.sfxCicada(false);
+        } else if (p === 'evening') {
+          if (Math.random() < 0.72) this.sfxCicada(true);
+        }
+      }, 2200);
+    }
+  };
+
+  // =========================================================================
+  // 4. TIME, LOCATION & SPAWN LOGIC
+  // =========================================================================
+  function getTimePeriod() {
+    if (state.timeMinutes < 660) return 'morning';
+    if (state.timeMinutes < 960) return 'noon';
+    if (state.timeMinutes < 1110) return 'evening';
+    return 'night';
+  }
+
+  function formatTime(mins) {
+    const h = Math.floor(mins / 60);
+    const m = Math.floor(mins % 60);
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  }
+
+  const MINUTE_SECONDS=1.2, CLUB_END=17*60, SUMO_END=18*60, CHIME=18*60+30, HOME=19*60+30;
+  let duskNotice='';
+  const townActive=()=>state.started&&!document.hidden&&!state.modalOpen&&!state.minigameActive&&!state.dialogueOpen;
+  function eveningLabel(id){
+    if(id==='gakudo_hall' && state.timeMinutes>=CLUB_END)return '児童館の帰り道';
+    if(id==='kenta_sumo' && state.timeMinutes>=SUMO_END)return 'ケンタの置き手紙';
+    return '';
+  }
+  function advanceTime(deltaMins) {
+    const before=state.timeMinutes;
+    state.timeMinutes=Math.min(HOME,before+deltaMins);
+    const crossed=t=>before<t && state.timeMinutes>=t;
+    if(crossed(CLUB_END)) duskNotice='ミナ「もう五時だ。児童館のみんなと帰るね！」';
+    if(crossed(SUMO_END)) duskNotice='ケンタ「虫相撲はここまで！　おれ、夕飯だ」';
+    if(crossed(CLUB_END)||crossed(SUMO_END))renderQuickBars();
+    if(crossed(CHIME)){
+      state.eveningPrompted=true;
+      Sound.sfxChime();
+      duskNotice='夕焼けチャイム。19:30にはひろせ旅館へ帰ろう。';
+    }
+    if(crossed(HOME-15))duskNotice='あと15分。そろそろ旅館の灯りが見えるころだ。';
+    updateHUD();
+  }
+  function tickTown(seconds){
+    if(!townActive())return;
+    if(state.timeMinutes<HOME){
+      realSecAccum+=seconds;
+      const minutes=Math.floor(realSecAccum/MINUTE_SECONDS);
+      if(minutes){
+        realSecAccum-=minutes*MINUTE_SECONDS;
+        advanceTime(minutes);
+      }
+    }
+    // Settle actions before changing day, including the last frame of a minigame.
+    if(state.timeMinutes>=HOME){
+      endDaySequence(true);
+    }else if(duskNotice){
+      showToast(duskNotice);
+      duskNotice='';
+    }
+  }
+
+  function spawnBugsForLocation(locId) {
+    const loc = LOCATIONS[locId];
+    const period = getTimePeriod();
+    const list = [];
+    loc.bugSpots.forEach((sp, idx) => {
+      const candidates = sp.pool.filter(id => BUG_DB[id].periods.includes(period));
+      const pool = candidates.length ? candidates : sp.pool;
+      const chosenId = pool[Math.floor(Math.random() * pool.length)];
+      list.push({
+        uid: `${locId}_${idx}_${Date.now()}`,
+        bugId: chosenId,
+        x: sp.x + (Math.random() - 0.5) * 0.04,
+        y: sp.y + (Math.random() - 0.5) * 0.03,
+        phase: Math.random() * Math.PI * 2,
+        caught: false
+      });
+    });
+    targets.length=0;
+    state.activeBugs = list;
+    renderQuickBars();
+  }
+
+  function travelTo(locId) {
+    if (!LOCATIONS[locId]) return;
+    if (state.dialogueOpen) closeDialogue();
+    state.locationId = locId;
+    if (!state.visited.includes(locId)) state.visited.push(locId);
+    if (!state.route.includes(locId)) state.route.push(locId);
+    const loc = LOCATIONS[locId];
+    state.player.x = loc.spawn.x;
+    state.player.y = loc.spawn.y;
+    state.player.targetX = loc.spawn.x;
+    state.player.targetY = loc.spawn.y;
+    state.player.moving = false;
+    state.pendingAction = null;
+    cam.manualPanTimer = 0;
+    advanceTime(12);
+    spawnBugsForLocation(locId);
+    centerCameraOnPlayer(true);
+    updateHUD();
+    showToast(here()?.place===locId && !state.finished ? `約束の場所だ。✦ ${here().label}` : `${loc.name} に着いた`);
+    entered();
+    if (locId === 'station' && Math.random() < 0.5) {
+      triggerTrainPass();
+    }
+  }
+
+  // =========================================================================
+  // 5. AMBIENT ANIMATIONS
+  // =========================================================================
+  const calmMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  const leafyPlaces=new Set(['hisamine','hisamine_slope','bamboo','grass_hill','beach','vacant_lot','school_gate','pool','kindergarten','jidokan','ooida']);
+  const fx = {
+    scene:null, elapsed:0, tracks:[], step:null,
+    trainX: -0.3,
+    trainActive: false,
+    fireflies: Array.from({ length: 18 }, () => ({
+      x: Math.random(), y: 0.45 + Math.random() * 0.45,
+      vx: (Math.random() - 0.5) * 0.0004, vy: (Math.random() - 0.5) * 0.0003,
+      phase: Math.random() * Math.PI * 2
+    })),
+    motes: Array.from({ length: 24 }, () => ({
+      x: Math.random(), y: Math.random() * 0.85,
+      r: 1.5 + Math.random() * 2.5,
+      sp: 0.00012 + Math.random() * 0.00025,
+      phase: Math.random() * Math.PI * 2
+    }))
+  };
+
+  function triggerTrainPass() {
+    if (fx.trainActive) return;
+    fx.trainActive = true;
+    fx.trainX = 0.76;
+    Sound.sfxCrossing();
+  }
+
+  // =========================================================================
+  // 6. RESPONSIVE CANVAS SIZING, CAMERA PANNING & RENDERING
+  // =========================================================================
+  const canvas = document.getElementById('gameCanvas');
+  const stageWrap = document.getElementById('stage-wrap');
+  const ctx = canvas.getContext('2d');
+  let lastFrameTime = performance.now();
+  let realSecAccum = 0;
+
+  function resizeCanvas() {
+    const rect = stageWrap.getBoundingClientRect();
+    const w = Math.max(200, Math.round(rect.width));
+    const h = Math.max(160, Math.round(rect.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    cam.cssW = w;
+    cam.cssH = h;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+
+    // Scale world to fill height (on portrait phones, world is wider than screen -> smooth pan!)
+    const scaleX = w / WORLD_W;
+    const scaleY = h / WORLD_H;
+    cam.scale = Math.max(scaleX, scaleY);
+    const visibleWorldW = w / cam.scale;
+    cam.maxPanX = Math.max(0, WORLD_W - visibleWorldW);
+    cam.x = clamp(cam.x, 0, cam.maxPanX);
+
+    const hintEl = document.getElementById('pan-hint');
+    if (hintEl) hintEl.style.display = cam.maxPanX > 40 ? 'block' : 'none';
+
+    // Keep HUD docked nicely inside stage-wrap on wide screens, or outside on mobile
+    const hud = document.getElementById('hud-top');
+    const app = document.getElementById('app');
+    const isMobileLayout = !matchMedia("(orientation:landscape) and (max-height:520px)").matches && (innerWidth<=768 || innerHeight>=innerWidth);
+    if (isMobileLayout) {
+      if (hud.parentElement !== app) app.insertBefore(hud, stageWrap);
+    } else {
+      if (hud.parentElement !== stageWrap) stageWrap.appendChild(hud);
+    }
+    centerCameraOnPlayer(true);
+  }
+
+  function centerCameraOnPlayer(instant = false) {
+    if (cam.maxPanX <= 1) { cam.x = 0; return; }
+    const visibleWorldW = cam.cssW / cam.scale;
+    const targetCamX = clamp(state.player.x * WORLD_W - visibleWorldW * 0.5, 0, cam.maxPanX);
+    if (instant) cam.x = targetCamX;
+    else cam.x += (targetCamX - cam.x) * 0.12;
+  }
+
+  function screenToWorldNorm(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const sx = clientX - rect.left;
+    const sy = clientY - rect.top;
+    const wx = cam.x + sx / cam.scale;
+    const wy = sy / cam.scale;
+    return { nx: wx / WORLD_W, ny: wy / WORLD_H };
+  }
+
+  // The order is the cipher. Coordinates use the painting's 192 x 108 reference grid.
+  const folds=[
+    ['station',97,47,'駅の時計を見上げたら、翼に小さな時刻表が書いてあった。'],
+    ['danchi',142,43,'階段を一段とばしでのぼると、最後に一段あまる。ケンタ調べ。'],
+    ['jidokan',62,43,'将棋の駒で押さえた折り目。裏には「まいりました」。'],
+    ['school',85,38,'教室の窓から飛ばしたのかな。算数の答えがひとつだけ残ってる。'],
+    ['school_gate',65,50,'花壇のそばで、片方の羽に朝顔の青がしみていた。'],
+    ['pool',105,42,'紙なのに消毒のにおいがする。指で押すと水色の輪がついた。'],
+    ['kindergarten',44,48,'クレヨンで家族が描いてある。犬だけ屋根より大きい。'],
+    ['bottle',54,49,'空きびんのそばに落ちていた。羽のすみっこに、ビー玉の絵。'],
+    ['meirindo',121,42,'しおりの折り目。ページの数字は、ぼくの誕生日といっしょだ。'],
+    ['saito_toy',92,42,'おもちゃのチラシだ。欲しいもの全部に赤丸がしてある。'],
+    ['ichiko',142,53,'端っこが少し赤い。いちごのシロップのにおい。'],
+    ['postoffice',65,42,'切手の代わりに、鉛筆で小さなツバメが描いてある。'],
+    ['kujirakan',111,47,'昔の貸出カード。いちばん最後の名前は、読めそうで読めない。'],
+    ['hume',72,47,'工場の音を写した楽譜。「カン、カカン、カン」。'],
+    ['pipes',85,48,'丸い影の中で拾った紙。「ヤッホー」の文字がだんだん小さくなる。'],
+    ['ooida',111,53,'地図の水色の線。折ると用水路が一本の大きな川になった。'],
+    ['vacant_lot',67,49,'バッタが一匹乗っていた。先に降りたのはパイロットのほう。'],
+    ['hisamine',119,45,'羽のあいだから、どんぐりの帽子だけが転がり出た。'],
+    ['hisamine_slope',63,47,'段ボールの切れはし。「きょうの最高きろく、八メートル」。'],
+    ['bamboo',96,47,'笹の葉がはさんであった。息を吹きかけたら一度だけ鳴った。'],
+    ['grass_hill',129,43,'逆風の日には後ろ向きに飛ばすこと。ほんとかな。'],
+    ['coop',107,48,'裏はレシート。アイス三本。ひとりで食べたんじゃないよな。'],
+    ['beach',78,51,'松葉が二本。アンテナみたいに立てたら、ざあっと海が聞こえた。'],
+    ['beach_shore',118,49,'翼を開いたら塩の粒。太陽にかざすと星みたいだった。']
+  ];
+  const foldPlace=id=>id==='bottle'?'coop':id;
+  const cipher='ぜんぶそろったらさどわらえきでさんかいとんでね！';
+  const hidden={
+    stamp:['消印のうら','日付の朱い印には、もう二度、重ね押し。','八月三十二日の消印だ。おばちゃんにはまだ内緒。'],
+    cat:['竹やぶの番人','竹林で十五秒、歩かずに耳をすます。','白い靴下をはいた黒猫。まばたきしたら、向こうもまばたきした。'],
+    gull:['空の五線譜','昼間の砂浜。空を五回、指でつつく。','鳥たちが一列に並んで、波の音に合わせて歌った。'],
+    shooting:['願いごとの行方','夜の砂浜の空に、指先で星をひとつ。','願いごとを三回いう前に、星は海に落ちちゃった。'],
+    echo:['三人分の声','土管の前で、ボクのしぐさを三種類試す。','ぼくの声、ぼくの声、もう一人の声。最後のはケンタだった。'],
+    crab:['横歩きの先生','砂浜でボクをしゃがませてみる。','砂の穴から出てきた先生は、ぼくの横歩きに六点をくれた。'],
+    wind:['風に乗った帽子','芝生の斜面でボクと一緒にジャンプ。','風が帽子を持ち上げた。ひとつ先の夏が少しだけ見えた。'],
+    route:['帰り道の合言葉','学校、コープ佐土原、団地の順に、寄り道せず帰る。','いつもの帰り道。ラムネのふたを鳴らしたら、階段の上から返事が来た。'],
+    mail:['九月からの返事','郵便局で暑中見舞いを出して、二晩眠ったらまた郵便局へ。','差出人は九月のぼく。「宿題はどうにかなったよ。今のうちに遊んどけ」'],
+    lamp:['夕暮れの読書室','夕方四時から六時半までに図書館をのぞく。','夕日が本のすきまに一本だけ赤いしおりを作った。'],
+    duet:['最後の火の玉','八月二十日の絵日記。消えた花火にもう一度火を。','火の玉がふたつに分かれた。ミナが、小さな声で「また来年」。'],
+    tune:['音楽室の窓','紙ひこうきを六機集めて、裏表紙でドミソミド。','だれもいない音楽室から、同じ五つの音が帰ってきた。'],
+    radio:['ラジオの向こう側','体操で一度も拍を落とさない。','最後の音のあと「広瀬のみんな、おはよう」って聞こえた気がした。'],
+    sumo:['借り物の横綱','自分の虫でも借りた虫でも、三手でケンタに勝つ。','小さな相撲取りに、ケンタが草の冠を編んでくれた。'],
+    fish:['水面の銀メダル','用水路で同じ種類を二度釣ってみる。','さっきと同じ顔。向こうもそう思ったのかな。'],
+    net:['網のまんまんなか','空振りなしで虫をつかまえる。','網を裏返したら、虫のほかに虹が一センチ入っていた。'],
+    friends:['三人の合図','別々の日に三つの約束を果たす。','ケンタが二回、ミナが一回、ぼくが一回。手をたたけば集合だ。'],
+    tomorrow:['八月三十二日の乗車券','二十四枚の文字をつなげよう。ボクを何度もタップしてもいいよ。','窓の外には、きのうも、あしたも、ぜんぶの夏が流れていた。']
+  };
+  const notes=[262,294,330,392,440];
+  const hasSecret=id=>Object.hasOwn(state.secrets,id);
+  const obtained=()=>folds.filter(([id])=>hasSecret(id)).length;
+  const scraps={still:0,poses:new Set(),jumps:0,sky:0,presses:0,stampAt:0,flash:0,kind:'',scene:''};
+  function remember(id){
+    if(hasSecret(id))return;
+    state.secrets[id]=state.day;
+    scraps.flash=3.6;scraps.kind=id;
+    const index=folds.findIndex(row=>row[0]===id);
+    const text=index<0?hidden[id][0]:'紙ひこうき '+(index+1)+'　「'+cipher[index]+'」';
+    Sound.playTone(notes[(index+5)%5],.45,'triangle',.1);
+    saveGame();
+    showToast('✧ '+text+'　絵日記の裏表紙へ');
+    if(match)match.secret=text;
+  }
+  function resetTricks(){
+    scraps.still=scraps.jumps=scraps.sky=scraps.flash=0;
+    scraps.poses.clear();
+    scraps.scene=state.locationId;
+  }
+  function entered(){
+    resetTricks();
+    state.trail=[...state.trail,state.locationId].slice(-3);
+    if(state.trail.join('/')==='school/coop/danchi')remember('route');
+    if(state.locationId==='postoffice'&&state.postWait===0)remember('mail');
+  }
+  function ownPose(kind){
+    if(state.locationId==='pipes'){
+      scraps.poses.add(kind);
+      if(scraps.poses.size===3)remember('echo');
+    }
+    if(kind==='crouch'&&state.locationId==='beach_shore')remember('crab');
+    if(kind==='joy'){
+      if(state.locationId==='hisamine_slope')remember('wind');
+      if(state.locationId==='station'&&obtained()===24&&++scraps.jumps===3){
+        remember('tomorrow');triggerTrainPass();playAnswer();
+      }
+    }
+  }
+  function playAnswer(){
+    [4,2,3,1,0].forEach((i,n)=>setTimeout(()=>Sound.playTone(notes[i]*2,.42,'triangle',.08),230*n));
+  }
+  document.querySelector('.date-cal').addEventListener('click',()=>{
+    if(!state.started||state.modalOpen||state.dialogueOpen||state.minigameActive)return;
+    const now=performance.now();
+    if(now-scraps.stampAt>1600)scraps.presses=0;
+    scraps.stampAt=now;
+    Sound.playTone(220+scraps.presses*110,.1,'triangle',.07);
+    if(++scraps.presses===3){scraps.presses=0;remember('stamp');}
+  });
+  function findFold(x,y){
+    for(const [id,px,py] of folds){
+      if(foldPlace(id)!==state.locationId)continue;
+      if(!hasSecret(id)&&Math.hypot(x-px*WORLD_W/192,y-py*WORLD_H/108)*cam.scale<23){
+        remember(id);return true;
+      }
+    }
+    if(state.locationId==='beach_shore'&&y<WORLD_H*.35){
+      if(getTimePeriod()==='night')remember('shooting');
+      else if(++scraps.sky<=5){
+        Sound.playTone(notes[scraps.sky-1]*2,.24,'sine',.08);
+        if(scraps.sky===5)remember('gull');
+      }
+      return true;
+    }
+    return false;
+  }
+  function drawSecrets(W,H,t,dt){
+    if(!state.started)return;
+    const id=state.locationId;
+    if(scraps.scene!==id)resetTricks();
+    const active=!state.modalOpen&&!state.dialogueOpen&&!state.minigameActive&&!document.hidden;
+    if(active){
+      scraps.flash=Math.max(0,scraps.flash-dt);
+      if(id==='bamboo'&&!hasSecret('cat')){
+        scraps.still=state.player.moving?0:scraps.still+dt;
+        if(scraps.still>=15)remember('cat');
+      }
+    }
+    ctx.save();
+    const night=getTimePeriod()==='night';
+    for(const [key,x,y] of folds){
+      if(foldPlace(key)!==id||hasSecret(key))continue;
+      ctx.save();ctx.translate(x*W/192,y*H/108);
+      const k=clamp(.86/cam.scale,.85,1.6);
+      ctx.scale(k,k);ctx.rotate(-.24);
+      ctx.shadowColor='#403726';ctx.shadowBlur=3;
+      ctx.fillStyle='#fffbe1';ctx.beginPath();ctx.moveTo(-11,-6);ctx.lineTo(14,-3);ctx.lineTo(-6,8);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#b74e32';ctx.beginPath();ctx.moveTo(-8,1);ctx.lineTo(14,-3);ctx.lineTo(-4,4);ctx.closePath();ctx.fill();
+      const glow=calmMotion.matches ? .55:Math.max(0,Math.cos(t*1.9))**5;
+      ctx.fillStyle=night?'#fff3ad':'white';ctx.globalAlpha=glow;
+      ctx.fillRect(7,-14,2,15);ctx.fillRect(1,-8,14,2);ctx.restore();
+    }
+    const cx=cam.x+cam.cssW/(2*cam.scale);
+    const elapsed=calmMotion.matches?1.4:3.6-scraps.flash;
+    if(id==='bamboo'&&hasSecret('cat')){
+      ctx.save();ctx.translate(cx+105,H*.72);ctx.fillStyle='#283136';
+      ctx.beginPath();ctx.ellipse(0,0,13,19,0,0,7);ctx.fill();
+      ctx.beginPath();ctx.moveTo(-13,-30);ctx.lineTo(0,-21);ctx.lineTo(13,-30);ctx.lineTo(10,-9);ctx.lineTo(-11,-9);ctx.fill();
+      ctx.strokeStyle='#283136';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(6,14);
+      ctx.quadraticCurveTo(34,20,27,calmMotion.matches?0:Math.sin(t*3)*9);ctx.stroke();
+      ctx.fillStyle='#fff5da';ctx.fillRect(-9,13,7,5);ctx.fillRect(2,13,7,5);
+      if(calmMotion.matches||t%4>.23){ctx.fillStyle='#ffe275';ctx.fillRect(-7,-18,4,2);ctx.fillRect(3,-18,4,2);}
+      ctx.restore();
+    }
+    if(id==='beach_shore'&&hasSecret('shooting')&&night){
+      const u=calmMotion.matches ? .4:(t%6)/1.4;
+      if(u<1){
+        const x=cx+180-360*u,y=H*(.18+.19*u);
+        ctx.strokeStyle='#fff5bc';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+62,y-23);ctx.stroke();
+        ctx.fillStyle='white';ctx.fillRect(x-2,y-2,5,5);
+      }
+    }
+    if(scraps.flash>0){
+      ctx.globalAlpha=Math.min(1,scraps.flash);
+      for(let i=0;i<12;i++){
+        const a=i*2.4, r=(26+elapsed*37)*(1+i%3*.24);
+        ctx.save();ctx.translate(cx+Math.cos(a)*r,H*.54+Math.sin(a)*r*.65);
+        ctx.rotate(a+elapsed);ctx.fillStyle=i%2?'#fff6aa':'#fff';ctx.fillRect(-1,-6,2,12);ctx.fillRect(-5,-1,10,2);ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+  function openBackCover(){
+    const count=obtained();
+    const extra=Object.keys(hidden).filter(hasSecret);
+    const next=folds.find(([id])=>!hasSecret(id));
+    const hints=Object.keys(hidden).filter(id=>!hasSecret(id));
+    openModal('絵日記の裏表紙　｜　'+(count+extra.length)+' / '+(folds.length+Object.keys(hidden).length),`
+      <section class="egg-book">
+        ${hasSecret('tomorrow')?`<button id="last-ticket"><b>佐土原　→　もう一度、夏へ</b><br>平成十二年 八月三十二日　小人一名　♪</button>`:''}
+        <h3>飛んできた手紙　${count} / 24</h3>
+        <div class="cipher">${folds.map(([id],i)=>`<button data-fold="${i}" ${hasSecret(id)?'':'disabled'}>${hasSecret(id)?cipher[i]:'・'}</button>`).join('')}</div>
+        <p id="paper-note" aria-live="polite">${count?'拾った文字を押すと、翼の裏のメモが読めます。':'紙のすれる音がする。'}</p>
+        ${next?`<details><summary>一機だけ、ありかを聞く</summary>${LOCATIONS[foldPlace(next[0])].shortName}の${next[1]<80?'左のほう':next[1]>115?'右のほう':'まん中あたり'}。景色の中の赤と白の折り紙をタップ。縦画面なら左右に見渡してみよう。</details>`:''}
+        ${count>=6?`<h3>拾った小さな木琴</h3><div class="chimes">${['ド','レ','ミ','ソ','ラ'].map((n,i)=>`<button data-note="${i}">${n}</button>`).join('')}</div><p id="score" aria-live="polite"></p>`:''}
+        <h3>ぼくしか知らないこと　${extra.length} / ${Object.keys(hidden).length}</h3>
+        ${hints.length?`<details><summary>こっそりヒントを読む</summary><p id="whisper">${hidden[hints[0]][1]}</p><button id="next-clue">別のヒント</button></details>`:''}
+        ${extra.sort((a,b)=>Object.keys(state.secrets).indexOf(b)-Object.keys(state.secrets).indexOf(a)).map(id=>`<p class="secret-row"><b>八月${state.secrets[id]}日　${hidden[id][0]}</b><br>${hidden[id][2]}</p>`).join('')}
+        <button class="continue-story" id="diary-back">絵日記へ戻る</button>
+      </section>`);
+    let cursor=0, melody='';
+    const ticket=document.getElementById('last-ticket');
+    if(ticket)ticket.onclick=playAnswer;
+    const hint=document.getElementById('next-clue');
+    if(hint)hint.onclick=()=>document.getElementById('whisper').textContent=hidden[hints[++cursor%hints.length]][1];
+    document.getElementById('diary-back').onclick=()=>openDiaryModal();
+    document.querySelectorAll('[data-fold]').forEach(btn=>btn.onclick=()=>{
+      const [id,,,text]=folds[+btn.dataset.fold];
+      document.getElementById('paper-note').textContent='八月'+state.secrets[id]+'日　'+LOCATIONS[foldPlace(id)].shortName+'　'+text;
+    });
+    document.querySelectorAll('[data-note]').forEach(btn=>btn.onclick=()=>{
+      Sound.playTone(notes[btn.dataset.note]*2,.4,'triangle',.1);
+      melody=(melody+btn.textContent).slice(-5);
+      document.getElementById('score').textContent=melody;
+      if(melody==='ドミソミド'){
+        remember('tune');playAnswer();openBackCover();
+        document.getElementById('score').textContent='♪　音楽室から返事がきた！';
+      }
+    });
+  }
+
+  function renderFrame(now) {
+    const elapsed=clamp((now-lastFrameTime)/1000,0,.5);
+    const dt=Math.min(.05,elapsed);
+    lastFrameTime=now;
+    if(townActive()){
+      if(state.timeMinutes<HOME)updatePlayer(dt);
+      tickTown(elapsed);
+    }
+
+    if (cam.manualPanTimer > 0) {
+      cam.manualPanTimer = Math.max(0, cam.manualPanTimer - dt);
+    } else if (!cam.dragging) {
+      centerCameraOnPlayer(false);
+    }
+
+    if (state.tapRipple) {
+      state.tapRipple.life -= dt * 2.2;
+      if (state.tapRipple.life <= 0) state.tapRipple = null;
+    }
+
+    drawScene(now / 1000, dt);
+    requestAnimationFrame(renderFrame);
+  }
+
+  function clampToWalkable(loc, x, y) {
+    const b = loc.walkBounds;
+    let cy = clamp(y, b.minY, b.maxY);
+    let minX = b.minX, maxX = b.maxX;
+    if (loc.walkBand && loc.walkBand.length >= 2) {
+      const band = loc.walkBand;
+      if (cy <= band[0].y) {
+        minX = band[0].minX; maxX = band[0].maxX;
+      } else if (cy >= band[band.length - 1].y) {
+        minX = band[band.length - 1].minX; maxX = band[band.length - 1].maxX;
+      } else {
+        for (let i = 0; i < band.length - 1; i++) {
+          const a = band[i], c = band[i + 1];
+          if (cy >= a.y && cy <= c.y) {
+            const t = (cy - a.y) / Math.max(0.0001, c.y - a.y);
+            minX = a.minX + (c.minX - a.minX) * t;
+            maxX = a.maxX + (c.maxX - a.maxX) * t;
+            break;
+          }
+        }
+      }
+    }
+    let cx = clamp(x, minX, maxX);
+    if (loc.obstacles) {
+      for (const ob of loc.obstacles) {
+        if (cx > ob.x1 && cx < ob.x2 && cy > ob.y1 && cy < ob.y2) {
+          const dLeft = cx - ob.x1;
+          const dRight = ob.x2 - cx;
+          const dBot = ob.y2 - cy;
+          const m = Math.min(dLeft, dRight, dBot);
+          if (m === dLeft) cx = ob.x1;
+          else if (m === dRight) cx = ob.x2;
+          else cy = ob.y2;
+        }
+      }
+      cx = clamp(cx, minX, maxX);
+      cy = clamp(cy, b.minY, b.maxY);
+    }
+    return { x: cx, y: cy };
+  }
+
+  function updatePlayer(dt) {
+    const p = state.player;
+    const loc = LOCATIONS[state.locationId];
+
+    let kx = 0, ky = 0;
+    if (state.keys['ArrowLeft'] || state.keys['a'] || state.keys['A']) kx -= 1;
+    if (state.keys['ArrowRight'] || state.keys['d'] || state.keys['D']) kx += 1;
+    if (state.keys['ArrowUp'] || state.keys['w'] || state.keys['W']) ky -= 1;
+    if (state.keys['ArrowDown'] || state.keys['s'] || state.keys['S']) ky += 1;
+
+    if (kx !== 0 || ky !== 0) {
+      state.pendingAction = null;
+      cam.manualPanTimer = 0;
+      const spd = 0.24 * dt;
+      const cl = clampToWalkable(loc, p.x + kx * spd, p.y + ky * spd * 0.72);
+      p.x = cl.x;
+      p.y = cl.y;
+      p.targetX = p.x;
+      p.targetY = p.y;
+      if (kx !== 0) p.facing = kx > 0 ? 1 : -1;
+      p.moving = true;
+      p.walkPhase += dt * 11;
+    } else {
+      const dx = p.targetX - p.x;
+      const dy = p.targetY - p.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 0.008) {
+        const spd = 0.26 * dt;
+        const step = Math.min(dist, spd);
+        const cl = clampToWalkable(loc, p.x + (dx / dist) * step, p.y + (dy / dist) * step);
+        p.x = cl.x;
+        p.y = cl.y;
+        if (Math.abs(dx) > 0.004) p.facing = dx > 0 ? 1 : -1;
+        p.moving = true;
+        const prevSin = Math.sin(p.walkPhase);
+        p.walkPhase += dt * 11;
+        if (prevSin < 0 && Math.sin(p.walkPhase) >= 0) Sound.sfxStep();
+      } else {
+        p.moving = false;
+        if (state.pendingAction) {
+          const act = state.pendingAction;
+          state.pendingAction = null;
+          act();
+        }
+      }
+    }
+
+    if (p.netSwing > 0) p.netSwing = Math.max(0, p.netSwing - dt * 2.2);
+    if (p.emoteTimer > 0) {
+      p.emoteTimer = Math.max(0, p.emoteTimer - dt);
+      if (p.emoteTimer === 0) p.emote = null;
+    }
+    if (p.moving) {
+      p.emote = null;
+      p.emoteTimer = 0;
+      if (Math.random() < dt * 9) {
+        walkDust.push({
+          x: p.x - p.facing * 0.01,
+          y: p.y + 0.002,
+          vx: -p.facing * (0.012 + Math.random() * 0.015),
+          vy: -(0.008 + Math.random() * 0.012),
+          r: 3 + Math.random() * 4,
+          life: 1.0
+        });
+      }
+    }
+    for (let i = walkDust.length - 1; i >= 0; i--) {
+      const d = walkDust[i];
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+      d.life -= dt * 2.2;
+      if (d.life <= 0) walkDust.splice(i, 1);
+    }
+  }
+
+  function drawScene(t, dt) {
+    const dpr = canvas.width / Math.max(1, cam.cssW);
+    const W = WORLD_W;
+    const H = WORLD_H;
+    const loc = LOCATIONS[state.locationId];
+    const img = bgImages[state.locationId];
+
+    ctx.save();
+    ctx.setTransform(dpr * cam.scale, 0, 0, dpr * cam.scale, -cam.x * dpr * cam.scale, 0);
+
+    // 1. Background image
+    if (img && img.complete && img.naturalWidth > 0) {
+      ctx.drawImage(img, 0, 0, W, H);
+    } else {
+      ctx.fillStyle = '#8ec5e8';
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    if(fx.scene!==state.locationId){
+      fx.scene=state.locationId;fx.elapsed=0;fx.step=null;
+      fx.tracks.length=0;walkDust.length=0;
+    }
+    if(state.started && !state.modalOpen && !state.minigameActive && !document.hidden)fx.elapsed+=dt;
+    const clock=fx.elapsed;
+    if(!calmMotion.matches){
+      if(fx.scene==='station') drawStationFX(W,H,t,dt);
+      if(fx.scene==='beach_shore')drawBeachFX(W,H,clock);
+      if(leafyPlaces.has(fx.scene))drawBreeze(W,H,clock);
+      if(fx.scene!=='bamboo')drawFlock(W,H,clock,fx.scene==='beach_shore');
+    }
+    if(fx.scene==='beach_shore')drawTracks(dt);
+
+    // 3. Time-of-day lighting
+    drawTimeLighting(W, H, t);
+    drawSecrets(W,H,t,dt);
+
+    // 4. Tap walk ripple
+    if (state.tapRipple) {
+      const r = state.tapRipple;
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 250, 215, ${r.life})`;
+      ctx.lineWidth = 3;
+      const rad = 10 + (1 - r.life) * 28;
+      ctx.beginPath();
+      ctx.ellipse(r.x * W, r.y * H, rad, rad * 0.4, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 5. Interactive hotspots & exits
+    drawHotspots(W, H, t, loc);
+
+    // 6. Wild bugs
+    drawWildBugs(W, H, t);
+
+    // 7. Protagonist "ボク"
+    drawBoku(W, H, t);
+
+    // 8. Fireflies at dusk/night
+    const period = getTimePeriod();
+    if (period === 'evening' || period === 'night') {
+      if(!calmMotion.matches)drawFireflies(W,H,clock);
+    }
+
+    ctx.restore();
+  }
+
+  function drawStationFX(W, H, t, dt) {
+    if (fx.trainActive) {
+      fx.trainX += dt * 0.16;
+      if (fx.trainX > 1.06) fx.trainActive = false;
+      ctx.save();
+      // Clip behind the iron fence & under the real right-side overpass
+      ctx.beginPath();
+      ctx.rect(W * 0.84, H * 0.55, W * 0.16, H * 0.16);
+      ctx.clip();
+      const tx = fx.trainX * W;
+      const ty = H * 0.61;
+      // 2000-era JR Kyushu 485-series RED EXPRESS Nichirin!
+      ctx.fillStyle = '#c83228';
+      ctx.fillRect(tx, ty, 180, 28);
+      ctx.fillStyle = '#f5f5f5';
+      ctx.fillRect(tx, ty + 20, 180, 4);
+      ctx.fillStyle = getTimePeriod() === 'night' ? '#ffe999' : '#2a3442';
+      for (let i = 0; i < 6; i++) ctx.fillRect(tx + 10 + i * 27, ty + 6, 18, 9);
+      ctx.restore();
+    } else if (Math.random() < dt*.072) {
+      triggerTrainPass();
+    }
+  }
+
+  // Distances along the painted shore, from the vanishing point to the right edge.
+  const strand = [[.34,.432],[.425,.468],[.49,.514],[.57,.582],[.65,.635],[.79,.711],[1,.798]];
+  function drawBeachFX(W,H,t) {
+    ctx.save();
+    for(let k=0;k<3;k++){
+      const phase=(t/5.6+k/3)%1;
+      const advance=1-(1-phase)**2;
+      ctx.globalAlpha=Math.sin(Math.PI*phase)*.57;
+      for(let j=1;j<strand.length;j++){
+        const [x0,y0]=strand[j-1], [x1,y1]=strand[j];
+        ctx.beginPath();
+        for(let i=0;i<=34;i++){
+          const u=i/34, x=x0+(x1-x0)*u, depth=(x-.34)/.66;
+          const swell=6*Math.sin(x*31+t*1.5+phase*6)+3*Math.cos(125*x-t*3)+2*Math.sin(x*480+t);
+          const y=(y0+(y1-y0)*u)*H+depth*(swell+23-147*(1-advance));
+          ctx.lineTo(x*W,y);
+        }
+        ctx.lineWidth=1+j*1.5;ctx.strokeStyle='#f3ffff46';ctx.stroke();
+        ctx.lineWidth=.5+j*.43;ctx.strokeStyle='#fffdf2';ctx.stroke();
+      }
+    }
+    if(getTimePeriod()!=='night'){
+      for(let i=0;i<76;i++){
+        const a=Math.sin(t*(2+i%3)+i*15);
+        if(a<.42)continue;
+        const x=(.45+(i*137%550)/1000);
+        const y=.43+(x-.4)*.39*((i*47)%101)/101;
+        ctx.globalAlpha=(a-.42)*1.6;ctx.fillStyle='#fffada';
+        ctx.fillRect(x*W,y*H+Math.sin(t+i)*3,3+i%9,1.7);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawTracks(dt) {
+    const p=state.player;
+    const x=p.x*WORLD_W,y=p.y*WORLD_H;
+    if(!fx.step)fx.step={x,y,side:1};
+    const dx=x-fx.step.x,dy=y-fx.step.y;
+    if(p.moving && Math.hypot(dx,dy)>34){
+      const angle=Math.atan2(dy,dx);
+      fx.tracks.push({x:fx.step.x-6*fx.step.side*Math.sin(angle),
+        y:fx.step.y+6*fx.step.side*Math.cos(angle),angle,life:1});
+      fx.step={x,y,side:-fx.step.side};
+    }
+    for(const foot of fx.tracks){
+      foot.life=Math.max(0,foot.life-dt/8);
+      ctx.save();ctx.translate(foot.x,foot.y);ctx.scale(1,.58);ctx.rotate(foot.angle);
+      ctx.globalAlpha=foot.life*.54;
+      ctx.fillStyle='#65482f';
+      for(const offset of [-6,4]){
+        ctx.beginPath();ctx.ellipse(offset,0,offset<0?3:6,4,0,0,Math.PI*2);ctx.fill();
+      }
+      ctx.restore();
+    }
+    while(fx.tracks.length && !fx.tracks[0].life)fx.tracks.shift();
+  }
+
+  function drawBreeze(W,H,t) {
+    ctx.save();
+    const bamboo=state.locationId==='bamboo';
+    const daylight=getTimePeriod()!=='night';
+    if(daylight){
+      for(const m of fx.motes){
+        const x=((m.x+t*m.sp*17)%1)*W;
+        const y=(m.y+.025*Math.sin(t*.9+m.phase))*H;
+        ctx.globalAlpha=.23+.19*Math.sin(t*2+m.phase);
+        ctx.fillStyle='#fffaca';ctx.beginPath();ctx.arc(x,y,m.r,0,2*Math.PI);ctx.fill();
+      }
+    }
+    for(let i=0;i<(bamboo?10:5);i++){
+      const u=(t/(8+i%5)+i*.38197)%1;
+      const x=(((i*.62+u*.41)%1)*1.16-.08)*W+51*Math.sin(u*15+i);
+      const y=H*(.06+.84*u)+18*Math.sin(u*24+i);
+      ctx.save();ctx.translate(x,y);ctx.rotate(.4+Math.sin(u*15+i)*1.2);
+      ctx.globalAlpha=Math.sin(u*Math.PI)*.88;
+      ctx.scale(1,.25+.75*Math.abs(Math.cos(i+u*20)));
+      ctx.fillStyle=['#9baf44','#638335','#d2ba55'][i%3];
+      ctx.beginPath();ctx.moveTo(-11,0);ctx.quadraticCurveTo(-1,-7,11,0);
+      ctx.quadraticCurveTo(1,bamboo?2:7,-11,0);ctx.fill();
+      ctx.strokeStyle='#f4da8299';ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(8,-1);ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawFlock(W,H,t,seaside) {
+    const u=(t+4)%(seaside?14:19)/11;
+    if(u>1.15 || getTimePeriod()==='night')return;
+    ctx.save();ctx.lineCap='round';
+    for(let i=0;i<(seaside?5:3);i++){
+      const x=W*(u*1.16-.08)-i*46;
+      const y=H*((seaside ? .26 : .12)+.038*Math.sin(t*.75+i*.32))+i*7;
+      const wing=Math.sin(t*8+i*2)*.75-.22;
+      ctx.save();ctx.translate(x,y);ctx.rotate(.09*Math.cos(t+i));
+      ctx.scale(1-i*.075,1-i*.075);
+      ctx.strokeStyle='#253f4eb0';ctx.lineWidth=seaside?3.6:2.1;
+      ctx.beginPath();ctx.moveTo(-12,wing*10);ctx.quadraticCurveTo(-5,wing*3-3,0,1);
+      ctx.quadraticCurveTo(5,wing*3-3,12,wing*10);ctx.stroke();
+      if(seaside){ctx.strokeStyle='#ffffe9';ctx.lineWidth=2;ctx.stroke();}
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawTimeLighting(W, H, t) {
+    const p = getTimePeriod();
+    ctx.save();
+    if (p === 'morning') {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, 'rgba(180, 235, 255, 0.08)');
+      g.addColorStop(1, 'rgba(255, 245, 210, 0.06)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    } else if (p === 'noon') {
+      const g = ctx.createRadialGradient(W * 0.75, H * 0.1, 20, W * 0.75, H * 0.1, W * 0.65);
+      g.addColorStop(0, 'rgba(255, 252, 220, 0.16)');
+      g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    } else if (p === 'evening') {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, 'rgba(230, 88, 30, 0.34)');
+      g.addColorStop(0.55, 'rgba(245, 130, 50, 0.26)');
+      g.addColorStop(1, 'rgba(90, 35, 65, 0.34)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    } else {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, 'rgba(12, 20, 54, 0.62)');
+      g.addColorStop(1, 'rgba(18, 28, 66, 0.56)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.restore();
+  }
+
+  function drawFireflies(W, H, t) {
+    ctx.save();
+    fx.fireflies.forEach(f => {
+      const glow = .5 + .48*Math.sin(t*2.8+f.phase);
+      const x = ((f.x+1+Math.sin(t*.72+f.phase)*.032+f.vx*60*t)%1)*W;
+      const y = (f.y+.037*Math.sin(t*.85+f.phase)+f.vy*90*Math.cos(t*1.5))*H;
+      const g = ctx.createRadialGradient(x, y, 1, x, y, 14);
+      g.addColorStop(0, `rgba(220, 255, 110, ${glow})`);
+      g.addColorStop(1, 'rgba(220, 255, 110, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, 14, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  // Use the exact world-space geometry from the last painted frame for hit testing.
+  const targets = [];
+  function drawHotspots(W, H, t, loc) {
+    targets.length=0;
+    ctx.save();
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.shadowColor='#172b2f88';ctx.shadowBlur=4;ctx.shadowOffsetY=2;
+    for (const sp of loc.spots) {
+      const x=sp.x*W, y=sp.y*H-16+Math.sin(t*2)*2;
+      ctx.fillStyle='#fff8df';ctx.beginPath();ctx.arc(x,y,14,0,Math.PI*2);ctx.fill();
+      targets.push({x,y,r:14,spot:sp});
+      ctx.save();ctx.translate(x,y);ctx.shadowColor='transparent';
+      ctx.strokeStyle='#913827';ctx.lineWidth=1.9;ctx.lineCap='round';ctx.lineJoin='round';
+      ctx.beginPath();
+      if(sp.type==='npc'){
+        ctx.moveTo(-7,-6);ctx.lineTo(7,-6);ctx.lineTo(7,4);ctx.lineTo(0,4);
+        ctx.lineTo(-5,8);ctx.lineTo(-4,4);ctx.lineTo(-7,4);ctx.closePath();
+        ctx.moveTo(-3,-1);ctx.lineTo(3,-1);
+      }else if(sp.type==='activity'){
+        for(let j=0;j<10;j++){
+          const a=j*Math.PI/5-Math.PI/2,r=j%2?4:9;
+          ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);
+        }
+        ctx.closePath();
+      }else{
+        ctx.arc(-2,-2,5.4,0,Math.PI*2);ctx.moveTo(2,2);ctx.lineTo(7,7);
+      }
+      ctx.stroke();ctx.restore();
+    }
+    for (const ex of loc.exits) {
+      const x=ex.x*W,y=ex.y*H;
+      ctx.font='bold 15px "Hiragino Mincho ProN",serif';
+      const name=cam.scale<.57 ? ex.label[0] : ex.label[0]+' '+LOCATIONS[ex.to].shortName;
+      if(cam.scale<.57) ctx.font='bold 23px serif';
+      const w=ctx.measureText(name).width+18;
+      const left=clamp(x-w/2,3,W-w-3);
+      targets.push({x:left+w/2,y,half:w/2,exit:ex});
+      ctx.fillStyle='#203e42d6';ctx.fillRect(left,y-13,w,26);
+      ctx.fillStyle='#fffae5';ctx.fillText(name,left+w/2,y+1);
+    }
+    ctx.restore();
+  }
+
+  // Small ink drawings shared by the trail and the net.
+  function drawSpecimen(c,info,x,y,size) {
+    c.save();c.translate(x,y);c.scale(size,size);
+    c.lineWidth=1.4;c.strokeStyle='#352c20';
+    function shape(x,y,w,h,r,fill){
+      c.fillStyle=fill;c.beginPath();c.ellipse(x,y,w,h,r,0,Math.PI*2);c.fill();c.stroke();
+    }
+    const dragon=['shiokara','oniyanma'].includes(info.id),butterfly=info.id==='ageha';
+    for(const side of [-1,1]){
+      c.save();c.scale(side,1);
+      for(let i=0;i<3;i++){
+        c.beginPath();c.moveTo(2,i*4-4);c.lineTo(10,i*6-6);c.lineTo(13,i*8-8);c.stroke();
+      }
+      if(butterfly||dragon){
+        if(!calmMotion.matches) c.scale(.66+.34*Math.cos(fx.elapsed*(dragon?36:13)+x*.004),1);
+        shape(10,-5,dragon?12:10,dragon?3:7,-.4,butterfly?'#f5c846':'#ebf9f8cc');
+        shape(9,4,dragon?10:6,dragon?2:7,.4,butterfly?'#eeb448':'#ebf9f8cc');
+      } else if(info.sumo){
+        c.beginPath();c.moveTo(3,-7);c.quadraticCurveTo(11,-18,2,-19);c.stroke();
+      } else if(info.id==='sunagani')shape(11,-10,4,5,.3,'#d89565');
+      else shape(5,4,5,11,-.3,'#eadfaddb');
+      c.restore();
+    }
+    shape(0,-8,5,5,0,'#352c20');
+    shape(0,dragon?5:2,dragon||butterfly?2:7,dragon?14:10,0,info.color);
+    c.beginPath();c.moveTo(0,-6);c.lineTo(0,11);c.stroke();c.restore();
+  }
+
+  function drawWildBugs(W, H, t) {
+    state.activeBugs.forEach(b => {
+      if (b.caught) return;
+      const info = BUG_DB[b.bugId];
+      const isFlyer = ['ageha', 'shiokara', 'oniyanma'].includes(b.bugId);
+      const bx = (b.x + (isFlyer ? Math.sin(t * 2.2 + b.phase) * 0.035 : 0)) * W;
+      const by = (b.y + (isFlyer ? Math.cos(t * 3.1 + b.phase) * 0.02 : Math.sin(t * 4 + b.phase) * 0.003)) * H;
+
+      ctx.save();
+      ctx.shadowBlur=4;ctx.shadowColor='#fff9ce';
+      ctx.fillStyle='#fff9d7ad';ctx.beginPath();ctx.arc(bx,by,16+Math.sin(t*3)*2,0,Math.PI*2);ctx.fill();
+      targets.push({x:bx,y:by,r:16,bug:b});
+      drawSpecimen(ctx,info,bx,by,.77);
+      ctx.restore();
+    });
+  }
+
+  function triggerPlayerEmote(kind, duration = 1.1) {
+    state.player.emote = kind;
+    state.player.emoteTimer = duration;
+    if (kind === 'swing') state.player.netSwing = 1;
+  }
+
+  function drawBoku(W, H, t) {
+    const p = state.player;
+    const x = p.x * W;
+    const y = p.y * H;
+    const scale = clamp(0.56 + ((p.y - 0.60) / 0.35) * 0.56, 0.54, 1.12);
+    const moving = p.moving;
+    const wp = p.walkPhase;
+
+    // 0. Walking foot dust puffs
+    if (walkDust.length) {
+      ctx.save();
+      for (const d of walkDust) {
+        ctx.fillStyle = `rgba(244, 232, 208, ${d.life * 0.55})`;
+        ctx.beginPath();
+        ctx.arc(d.x * W, d.y * H, d.r * (1.4 - d.life * 0.4), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    // Determine active pose
+    let mode = 'idle';
+    if (p.netSwing > 0 || p.emote === 'swing') mode = 'swing';
+    else if (p.emote === 'joy') mode = 'joy';
+    else if (p.emote === 'crouch') mode = 'crouch';
+    else if (moving) mode = 'walk';
+
+    // Jump offset for joy pose
+    const joyHop = mode === 'joy' ? Math.abs(Math.sin(t * 7.5)) * 12 : 0;
+
+    // Soft watercolor ground contact shadow (shrinks slightly when jumping!)
+    const shScale = mode === 'joy' ? Math.max(0.65, 1.0 - joyHop / 42) : (mode === 'crouch' ? 1.12 : 1.0);
+    const shW = (moving ? 27 + Math.abs(Math.sin(wp)) * 4 : 26) * shScale;
+    const shGrad = ctx.createRadialGradient(0, 2, 2, 0, 2, shW);
+    shGrad.addColorStop(0, 'rgba(32, 22, 16, 0.44)');
+    shGrad.addColorStop(0.65, 'rgba(32, 22, 16, 0.18)');
+    shGrad.addColorStop(1, 'rgba(32, 22, 16, 0)');
+    ctx.fillStyle = shGrad;
+    ctx.beginPath();
+    ctx.ellipse(0, 3, shW, 9.5 * shScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const walkReady = bokuSprite.complete && bokuSprite.naturalWidth > 0;
+    const actReady = bokuActions.complete && bokuActions.naturalWidth > 0;
+
+    if (mode === 'walk' && walkReady) {
+      const cellW = bokuSprite.naturalWidth / 4;
+      const cellH = bokuSprite.naturalHeight;
+      const frame = (Math.floor(wp / (Math.PI * 0.5)) % 4 + 4) % 4;
+      const drawH = 142;
+      const drawW = drawH * (cellW / cellH);
+      const bob = Math.abs(Math.sin(wp)) * 3.5;
+
+      ctx.save();
+      ctx.translate(0, -bob);
+      ctx.scale(p.facing, 1);
+      ctx.rotate(0.025);
+      ctx.drawImage(bokuSprite, frame * cellW, 0, cellW, cellH, -drawW * 0.5, -drawH + 6, drawW, drawH);
+      ctx.restore();
+    } else if (actReady) {
+      const actionMap = { idle: 0, swing: 1, joy: 2, crouch: 3 };
+      const idx = actionMap[mode] ?? 0;
+      const cellW = bokuActions.naturalWidth / 4;
+      const cellH = bokuActions.naturalHeight;
+      // Match exact character scale to walk sheet (340/300 * 142 = 161)
+      const drawH = 161;
+      const drawW = drawH * (cellW / cellH);
+      const breatheY = mode === 'idle' ? (1.0 + Math.sin(t * 2.2) * 0.014) : (mode === 'crouch' ? 1.0 + Math.sin(t * 3.0) * 0.015 : 1.0);
+      const breatheX = mode === 'idle' ? (1.0 - Math.sin(t * 2.2) * 0.008) : 1.0;
+      const swingRot = mode === 'swing' ? Math.sin(Math.min(1, p.netSwing) * Math.PI) * 0.14 : 0;
+
+      ctx.save();
+      ctx.translate(0, -joyHop);
+      ctx.scale(p.facing * breatheX, breatheY);
+      ctx.rotate(swingRot);
+      ctx.drawImage(bokuActions, idx * cellW, 0, cellW, cellH, -drawW * 0.5, -drawH + 8, drawW, drawH);
+
+      // Swoosh arc on net swing
+      if (mode === 'swing' && p.netSwing > 0.1) {
+        ctx.strokeStyle = `rgba(255, 250, 215, ${Math.sin(p.netSwing * Math.PI) * 0.85})`;
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(28, -48, 46, -0.7, 0.85);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Golden celebration sparkles on joy!
+      if (mode === 'joy') {
+        ctx.save();
+        for (let k = 0; k < 5; k++) {
+          const ang = t * 3.2 + k * (Math.PI * 2 / 5);
+          const sx = Math.cos(ang) * 44;
+          const sy = -115 - joyHop + Math.sin(ang * 1.3) * 20;
+          const sr = 3.5 + Math.sin(t * 9 + k) * 1.5;
+          ctx.fillStyle = k % 2 === 0 ? '#ffe566' : '#fff8d6';
+          ctx.beginPath();
+          ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    } else if (walkReady) {
+      const cellW = bokuSprite.naturalWidth / 4;
+      const cellH = bokuSprite.naturalHeight;
+      const drawH = 142;
+      const drawW = drawH * (cellW / cellH);
+      ctx.save();
+      ctx.scale(p.facing, 1);
+      ctx.drawImage(bokuSprite, cellW, 0, cellW, cellH, -drawW * 0.5, -drawH + 6, drawW, drawH);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.lineTo(x + w - r, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r);
+    c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - r);
+    c.lineTo(x, y + r);
+    c.quadraticCurveTo(x, y, x + r, y);
+    c.closePath();
+  }
+
+  function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+  // =========================================================================
+  // 7. INTERACTIONS, NPCS & SHOPS
+  // =========================================================================
+  function handleSpotInteract(spotId) {
+    if (['hume_pipes', 'hume_ditch', 'ooida_canal', 'beach_comb', 'fishing_spot'].includes(spotId)) {
+      triggerPlayerEmote('crouch', 2.4);
+    }
+    if (spotId === 'station_master') {
+      showDialogue('佐土原駅の駅員さん',
+        'ようこそ宮崎郡佐土原町・広瀬へ！\n赤い庇のこの駅舎は昭和42年築なんだよ。昔は1番線から妻線が出てたんだ。\n広瀬小学校の学区はね、北の団地やヒューム管工場から、南のシーサイド佐土原・石崎川まで広いから迷わないようにね！',
+        [
+          { label: '特急「にちりん」を見送る', action: () => { closeDialogue(); triggerTrainPass(); advanceTime(10); showToast('カンカンカン…赤い特急「にちりん」が跨線橋の下を通過した！'); } },
+          { label: 'いってきます！', secondary: true, action: closeDialogue }
+        ]);
+    } else if (spotId === 'hirose_ryokan') {
+      const p = getTimePeriod();
+      const greet = p === 'evening' || p === 'night'
+        ? 'おかえり、ボク！もう外が暗くなってきたね。ヒューム管工場のほうは暗いから気をつけるんだよ。\n今日は宮崎名物の冷や汁と唐揚げだよ。食べて休むかい？'
+        : 'あらボク、元気よく遊んでるかい？\n広瀬小のほうや大炊田、シーサイドの方まで自転車や歩きで探検しておいで。';
+      showDialogue('ひろせ旅館のおばちゃん', greet, [
+        { label: '晩ごはんを食べて今日を終える（絵日記）', action: () => { closeDialogue(); endDaySequence(); } },
+        { label: 'お小遣いのお手伝い（+100円）', action: () => {
+            closeDialogue();
+            state.money += 100;
+            advanceTime(25);
+            addEvent('ひろせ旅館の玄関を掃除してお小遣いをもらった。');
+            updateHUD();
+            showToast('玄関を掃いてお小遣い ¥100 をもらった！');
+          }
+        },
+        { label: 'いってきます！', secondary: true, action: closeDialogue }
+      ]);
+    } else if (spotId === 'station_vending') {
+      showDialogue('駅舎前の自販機', '佐土原駅の入口横に並ぶ白い自販機。冷たい缶ジュース（¥110）が光っている！', [
+        { label: '日向夏ジュースを買う（¥110）', action: () => {
+            if (state.money < 110) { showToast('お小遣いが足りない！'); closeDialogue(); return; }
+            state.money -= 110;
+            advanceTime(5);
+            addEvent('佐土原駅の白い自販機で冷たい日向夏ジュースを飲んだ。');
+            updateHUD();
+            closeDialogue();
+            showToast('ゴクゴク…甘酸っぱくておいしい！');
+          }
+        },
+        { label: 'やめておく', secondary: true, action: closeDialogue }
+      ]);
+    } else if (spotId === 'gakudo_hall') {
+      if(state.timeMinutes>=CLUB_END){
+        showDialogue('児童館の帰り道','もうだれもいない。ミナが黒板のすみに「明日もしょうぎ」と書き残していた。',[{label:'また明日',action:closeDialogue}]);
+        return;
+      }
+      advanceTime(15);
+      addEvent('団地の横の旭町児童館（学童）で涼みながら、広瀬の友だちと将棋やマンガを読んで過ごした。');
+      showDialogue('旭町児童館（学童）',
+        'クーラーと扇風機が回っていて涼しい！\n学童に来ている広瀬小の子どもたちが、夏休みの宿題やボードゲームで遊んでいる。\n「夕方になるとヒューム管工場の裏にクワガタが飛んでくるらしいよ！」と教えてもらった。',
+        [{ label: 'また遊びに来るね！', action: closeDialogue }]);
+    } else if (spotId === 'kenta_sumo') {
+      if(state.timeMinutes>=SUMO_END){
+        showDialogue('ケンタの置き手紙','「六時になったら帰れって母ちゃんが。つづきは明日な！」\n土俵には小枝で引いた線が残ってる。',[{label:'明日は勝つぞ',action:closeDialogue}]);
+        return;
+      }
+      showDialogue('団地公園のガキ大将・ケンタ',
+        'おっ、佐土原駅の方から来たやつだな！\nこの団地のブランコ公園は俺たちのたまり場だぜ。ヒューム管工場の近くでクワガタやカブトムシを捕まえたら、「虫相撲」で勝負しようぜ！',
+        [
+          { label: '虫相撲で勝負する！', action: () => { closeDialogue(); startBugSumo(); } },
+          { label: '強い虫を捕まえてくる！', secondary: true, action: closeDialogue }
+        ]);
+    } else if (spotId === 'hume_pipes') {
+      const p = getTimePeriod();
+      const scaryText = (p === 'evening' || p === 'night')
+        ? '夕暮れのヒューム管工場は、積まれた巨大なコンクリート管の穴が真っ暗でゾクッとするほど怖い…！\n遠くから日豊本線の踏切の音だけが響いている。'
+        : '九州中川ヒューム管の工場ヤード。フェンスの向こうに巨大な灰色のコンクリート管がずらっと積み上がっていて、昼間でもちょっと不気味な迫力がある。';
+      showDialogue('ヒューム管工場のちかく', scaryText, [
+        { label: '度胸試しでフェンス際をのぞく', action: () => {
+            closeDialogue();
+            advanceTime(15);
+            addCollection('hume_marble');
+            spawnBugsForLocation('hume');
+            addEvent('ちょっと怖いヒューム管工場の横で度胸試しをして、古いビー玉と虫を見つけた！');
+            Sound.sfxCatch();
+            showToast('ドキドキした…！フェンス際で古いビー玉を見つけ、虫も飛び出した！');
+          }
+        },
+        { label: 'こわいから通り過ぎる', secondary: true, action: closeDialogue }
+      ]);
+    } else if (spotId === 'hume_ditch') {
+      advanceTime(8);
+      showDialogue('工場わきの側溝', 'コンクリートの側溝に夏草が生い茂り、ショウリョウバッタが跳ねている。日差しがジリジリ照りつけてアスファルトが熱い。', [{ label: '先へ進もう', action: closeDialogue }]);
+    } else if (spotId === 'ramune') {
+      showDialogue('コープの店員さん',
+        'あら、暑い中よく来たね！\nビー玉ラムネ（¥100）が冷えてるよ。',
+        [
+          { label: 'ビー玉ラムネを買う（¥100）', action: () => {
+              if (state.money < 100) { showToast('お小遣いが足りない！'); closeDialogue(); return; }
+              state.money -= 100;
+              state.kujiraEaten++;
+              addCollection('ramune_cap');
+              advanceTime(12);
+              addEvent('コープ佐土原で冷たいビー玉ラムネを飲んだ！');
+              updateHUD();
+              closeDialogue();
+              Sound.sfxCatch();
+              showToast('ポンッ！コープ佐土原の冷たいラムネが最高！');
+            }
+          },
+          { label: 'また来るね！', secondary: true, action: closeDialogue }
+        ]);
+    } else if (spotId === 'hirose_yochien') {
+      advanceTime(8);
+      showDialogue('ひろせ幼稚園の近く', '広瀬小学校のすぐ近くにあるひろせ幼稚園のフェンス。夏休みで静かな園庭に、朝顔とセミの声が響いている。', [{ label: 'なつかしいな', action: closeDialogue }]);
+    } else if (spotId === 'radio_taiso') {
+      if (state.radioStamps.includes(state.day)) {
+        showDialogue('広瀬小学校の校庭', '今日のラジオ体操のハンコはもう押してもらったよ！明日も朝のうちに来よう。', [{ label: 'わかった', action: closeDialogue }]);
+      } else if (state.timeMinutes > 660) {
+        showDialogue('広瀬小学校の校庭', 'ラジオ体操は朝（11:00まで）の時間に行われるよ。明日の朝また来よう！', [{ label: 'わかった', action: closeDialogue }]);
+      } else {
+        startRadioTaiso();
+      }
+    } else if (spotId === 'higashi_hoikuen') {
+      advanceTime(10);
+      addEvent('大炊田（おおいだ）地区のひがし保育園の前を通って、のどかな田んぼ道を歩いた。');
+      showDialogue('ひがし保育園のまえ（大炊田地区）',
+        'カラフルな柵と砂場、タイヤの遊具が並ぶ「ひがし保育園」。\nすぐ目の前には大炊田の平らな田んぼとビニールハウスが広がっていて、夏の風が気持ちよく吹き抜ける。',
+        [{ label: 'のどかだなぁ', action: closeDialogue }]);
+    } else if (spotId === 'ooida_canal') {
+      advanceTime(12);
+      showDialogue('大炊田の用水路', '田んぼの脇を流れる澄んだ用水路。小さなメダカやアメリカザリガニ、アメンボがいて、いつまでもしゃがんで見ていられる。', [{ label: 'ザリガニいた！', action: closeDialogue }]);
+    } else if (spotId === 'seaside_store') {
+      showDialogue('シーサイド佐土原',
+        '海へ続く真っ直ぐな通り沿いのお店。駐車場に軽トラや車が停まっていて、中に入ると冷房がキンキンに効いている！',
+        [
+          { label: 'ソーダアイスを買う（¥100）', action: () => {
+              if (state.money < 100) { showToast('お小遣いが足りない！'); closeDialogue(); return; }
+              state.money -= 100;
+              addCollection('seaside_ice');
+              advanceTime(10);
+              addEvent('シーサイド佐土原でソーダアイスを買ったら当たりが出た！');
+              updateHUD();
+              closeDialogue();
+              Sound.sfxCatch();
+              showToast('シャリシャリ…なんと当たり棒が出た！！');
+            }
+          },
+          { label: '涼んでから出る', secondary: true, action: closeDialogue }
+        ]);
+    } else if (spotId === 'fishing_spot') {
+      startFishingMinigame();
+    } else if (spotId === 'river_gramps') {
+      showDialogue('石崎川の釣り名人',
+        'おう、広瀬小のほうから歩いてきたのかい！学区が広いから大変だな。\nこの石崎川はオイカワやアユ、夕方になると大物のウナギもかかるぞ。護岸から竿を出してみな！',
+        [
+          { label: '今すぐ釣ってみる！', action: () => { closeDialogue(); startFishingMinigame(); } },
+          { label: 'ありがとう！', secondary: true, action: closeDialogue }
+        ]);
+    } else if (spotId === 'beach_ranger') {
+      showDialogue('石崎浜のウミガメ監視員さん',
+        'こんにちは！この石崎浜は一直線に続く日向灘の砂浜で、夏にはアカウミガメが産卵に来る大切な浜なんだよ。\n波打ち際で桜貝やシーグラスを探してみるといいよ。',
+        [{ label: '大切にするね！', action: () => { advanceTime(8); closeDialogue(); } }]);
+    } else if (spotId === 'beach_comb') {
+      advanceTime(15);
+      const r = Math.random();
+      if (r < 0.45) {
+        addCollection('seaglass');
+        addEvent('石崎浜の波打ち際でエメラルド色のシーグラスを見つけた！');
+        Sound.sfxCatch();
+        showToast('キラキラ光る「石崎浜のシーグラス」を見つけた！');
+      } else if (r < 0.85) {
+        addCollection('shell');
+        addEvent('石崎浜で薄桃色のきれいな桜貝を拾った。');
+        Sound.sfxCatch();
+        showToast('きれいな「日向灘の桜貝」を見つけた！');
+      } else {
+        state.money += 50;
+        updateHUD();
+        showToast('砂浜に落ちていた50円玉を拾った！（+¥50）');
+      }
+    } else if (spotId === 'pipes_secret') {
+      advanceTime(12);
+      addCollection('hume_marble');
+      addEvent('コンクリート管の置き場で巨大な土管の中を探検して、秘密基地気分を味わった！');
+      Sound.sfxCatch();
+      showDialogue('コンクリート管の置き場（秘密基地）',
+        'ひんやり涼しい巨大なコンクリート管の中！声がワンワン反響して最高の秘密基地みたいだ。\n奥のほうにきれいなビー玉が転がっていたよ。',
+        [{ label: '秘密基地に決まり！', action: closeDialogue }]);
+    } else if (spotId === 'pipes_bug_tree') {
+      advanceTime(12);
+      spawnBugsForLocation('pipes');
+      Sound.sfxCatch();
+      showToast('ガサガサッ！草むらから珍しい虫が飛び出した！');
+    } else if (spotId === 'hisamine_slope') {
+      advanceTime(20);
+      addEvent('久峰総合公園の芝生斜面で思いっきり草すべりをして遊んだ！');
+      Sound.sfxCatch();
+      showDialogue('久峰総合公園の芝生斜面',
+        '段ボールをお尻に敷いて、久峰の緑の斜面をシューッと一気に滑り降りた！\n風が最高に気持ちいい！遠くに佐土原の町並みと海まで見渡せる。',
+        [{ label: 'もう一回すべりたい！', action: closeDialogue }]);
+    } else if (spotId === 'hisamine_woods') {
+      advanceTime(15);
+      addCollection('hisamine_acorn');
+      spawnBugsForLocation(state.locationId);
+      addEvent('久峰総合公園のクヌギ林でカブトムシやクワガタを探した！');
+      Sound.sfxCatch();
+      showToast('クヌギ林で大きなドングリを発見！木陰に虫も集まってきた！');
+    } else if (spotId === 'pool_gate') {
+      advanceTime(25);
+      addCollection('pool_card');
+      addEvent('広瀬小学校の夏休み開放プールで思いっきり泳いで、カードにハンコをもらった！');
+      Sound.sfxCatch();
+      showDialogue('広瀬小学校 プール',
+        'キラキラ光る青いプールにジャボーンと飛び込んだ！\n塩素のにおいとセミの声、濡れたコンクリートに足跡がつく感じが夏休みそのものだ！',
+        [{ label: 'ぷはーっ！最高！', action: closeDialogue }]);
+    } else if (spotId === 'pool_tires') {
+      advanceTime(8);
+      showDialogue('校庭のタイヤ遊具', 'フェンスの向こうに赤・黄・青のカラフルなタイヤが並んでいる。木陰からクマゼミの大合唱が聞こえてくる。', [{ label: 'なつかしいな', action: closeDialogue }]);
+    } else if (spotId === 'jidokan_board') {
+      advanceTime(8);
+      showDialogue('旭町児童館の掲示板', '「8月 夏休み工作教室」「久峰公園ハイキング」「広瀬小ラジオ体操」のポスターが貼ってある！', [{ label: '楽しそう！', action: closeDialogue }]);
+    } else if (spotId === 'postbox_letter') {
+      advanceTime(12);
+      addCollection('postcard_summer');
+      if(state.postWait<0)state.postWait=2;
+      addEvent('広瀬郵便局の赤いポストから、遠くの友だちへ夏の暑中見舞いを出した！');
+      Sound.sfxCatch();
+      showDialogue('広瀬郵便局の赤いポスト',
+        '「宮崎の佐土原で元気に虫取りしてます！」と書いた絵ハガキを赤いポストへ投函！\n裏山の濃い緑からツクツクボウシの声が聞こえてきた。',
+        [{ label: '無事に届きますように！', action: closeDialogue }]);
+    } else if (spotId === 'kujirakan_lib') {
+      if(getTimePeriod()==='evening')remember('lamp');
+      advanceTime(20);
+      addEvent('佐土原総合文化センター（くじら館）の涼しい図書館で、昆虫図鑑と佐土原の歴史を調べた！');
+      Sound.sfxCatch();
+      showDialogue('くじら館（図書館）',
+        'クーラーが効いていて天国みたいに涼しい！\n昆虫図鑑を開いたら「ミヤマクワガタは久峰の竹林や公園の木陰に出やすい」と書いてあったぞ！',
+        [{ label: 'よし、探しに行こう！', action: closeDialogue }]);
+    } else if (spotId === 'bamboo_hunt') {
+      advanceTime(15);
+      addCollection('bamboo_whistle');
+      spawnBugsForLocation('bamboo');
+      addEvent('久峰の竹林の小道で草笛を吹いて遊び、木陰で珍しい虫を探した！');
+      Sound.sfxCatch();
+      showToast('ピーッ♪ 竹林で草笛を作った！木陰からレア虫の気配がする！');
+    } else if (spotId === 'grass_hill_climb') {
+      advanceTime(12);
+      addEvent('松小路の草の丘から、入道雲の浮かぶ佐土原の町並みを見渡した！');
+      showDialogue('松小路の草の丘',
+        '石垣の上の草の丘に登ると、心地いい夏の風が吹き抜ける！\n遠くに県営団地や広瀬の屋根、そして真っ白な入道雲が大きくそびえている。',
+        [{ label: 'ヤッホー！', action: closeDialogue }]);
+    } else if (spotId === 'vacant_base') {
+      advanceTime(12);
+      spawnBugsForLocation('vacant_lot');
+      state.money += 30;
+      updateHUD();
+      addEvent('石崎川ちかくの空き地の草むらでバッタを追いかけて遊んだ！');
+      Sound.sfxCatch();
+      showToast('草むらからバッタが飛び出した！足元で30円も見つけた（+¥30）');
+    } else if (spotId === 'meirindo_books') {
+      showDialogue('明林堂書店 佐土原店',
+        '自動ドアが開くとひんやり冷房の風と新しい本のにおい！\nマンガ雑誌にゲームの攻略本、カブトムシの図鑑までズラリと並んでいる。',
+        [
+          { label: '夏休みマンガ号を買う（¥200）', action: () => {
+              if (state.money < 200) { showToast('お小遣いが足りない！'); closeDialogue(); return; }
+              state.money -= 200;
+              addCollection('meirindo_book');
+              advanceTime(15);
+              addEvent('明林堂書店 佐土原店で夏休み特大号のマンガを買って、涼しい店内で立ち読みもした！');
+              updateHUD();
+              closeDialogue();
+              Sound.sfxCatch();
+              showToast('明林堂書店で夏休みマンガ号をゲット！');
+            }
+          },
+          { label: '涼みながら立ち読みする', secondary: true, action: () => { advanceTime(10); closeDialogue(); showToast('冷房が効いてて最高に涼しい…！'); } }
+        ]);
+    } else if (spotId === 'meirindo_vending') {
+      advanceTime(6);
+      showDialogue('明林堂書店の店先', '自販機の横に証明写真機とベンチがある。本を買ったあと、ここでジュースを飲みながら読むのが最高なんだよな。', [{ label: 'いい時間だ', action: closeDialogue }]);
+    } else if (spotId === 'saito_inside') {
+      advanceTime(12);
+      addEvent('おもちゃのさいとうでミニ四駆やカード、ボードゲームの箱を眺めてワクワクした！');
+      showDialogue('おもちゃのさいとう',
+        '昔ながらのおもちゃ屋さんのショーケース！\nミニ四駆にプラモデル、カードパック、花火セットまで天井近くまでびっしり積まれている！',
+        [{ label: 'ずっと見ていられる…！', action: closeDialogue }]);
+    } else if (spotId === 'saito_gacha') {
+      showDialogue('おもちゃのさいとうのガチャガチャ',
+        '店先に並んだレトロなガチャガチャマシーン！1回100円で何が出るかな？',
+        [
+          { label: '100円でガチャガチャを回す！', action: () => {
+              if (state.money < 100) { showToast('100円玉が足りない！'); closeDialogue(); return; }
+              state.money -= 100;
+              addCollection('saito_gacha_toy');
+              advanceTime(8);
+              addEvent('おもちゃのさいとうの店先で100円ガチャガチャを回したらレアが出た！');
+              updateHUD();
+              closeDialogue();
+              Sound.sfxCatch();
+              showToast('ガチャガチャッ…ポン！キラキラのレアフィギュアが出た！');
+            }
+          },
+          { label: 'また今度にする', secondary: true, action: closeDialogue }
+        ]);
+    } else if (spotId === 'school_flowerbed') {
+      advanceTime(8);
+      showDialogue('広瀬小学校 正門', '南国・宮崎らしい背の高いワシントンヤシが青い空に映えている。花壇の向日葵や夏の花も元気いっぱいだ。', [{ label: '夏だなぁ', action: closeDialogue }]);
+    } else if (spotId === 'ichiko_diner') {
+      showDialogue('いちこ食堂',
+        '「いらっしゃい！暑い中よく歩いたね〜」\n懐かしい食堂の暖簾をくぐると、扇風機の風と美味しいだし巻きや焼きそばのにおいがする。',
+        [
+          { label: 'いちごかき氷を食べる（¥100）', action: () => {
+              if (state.money < 100) { showToast('お小遣いが足りない！'); closeDialogue(); return; }
+              state.money -= 100;
+              addCollection('ichiko_ice');
+              advanceTime(15);
+              addEvent('下田島のいちこ食堂で真っ赤ないちごかき氷を食べてクールダウンした！');
+              updateHUD();
+              closeDialogue();
+              Sound.sfxCatch();
+              showToast('キーンと冷たい！いちこ食堂のかき氷が最高！');
+            }
+          },
+          { label: 'ごちそうさま！', secondary: true, action: closeDialogue }
+        ]);
+    }
+  }
+
+  // =========================================================================
+  // Shared playfield. All coordinates are in a 480 × 240 scene.
+  let match = null;
+  function play(title, hint, buttons, restart) {
+    closeMinigame();
+    state.minigameActive = true;
+    const box = document.getElementById('mg-content');
+    box.innerHTML = `<div class="mg-head"><b></b><button aria-label="遊びをやめる">×</button></div>
+      <canvas width="960" height="480"></canvas><div class="mg-status" role="status"></div>
+      <div class="mg-controls"></div><div class="mg-help"></div>`;
+    document.getElementById('minigame-overlay').classList.add('show');
+    const field = box.querySelector('canvas'), c = field.getContext('2d');
+    const status = box.querySelector('.mg-status'), controls = box.querySelector('.mg-controls');
+    const help = box.querySelector('.mg-help');
+    box.querySelector('b').textContent = title;
+    box.querySelector('button').onclick = closeMinigame;
+    help.textContent = hint;
+    c.scale(2,2);
+    const g = match = { c, field, t:0, held:false, done:false,
+      say(msg) { if(status.textContent !== msg) status.textContent = msg; },
+      oval(x,y,w,h,color) {
+        c.fillStyle=color; c.beginPath(); c.ellipse(x,y,w,h,0,0,Math.PI*2); c.fill();
+      },
+      label(str,x,y,size=18,color='#fff9d9') {
+        c.save(); c.font='bold '+size+'px sans-serif'; c.textAlign='center';
+        c.textBaseline='middle'; c.fillStyle=color; c.shadowColor='#14271e'; c.shadowBlur=6;
+        c.fillText(str,x,y); c.restore();
+      },
+      photo(id,tint) {
+        const img=bgImages[id];
+        if(img.naturalWidth) c.drawImage(img,0,-15,480,270);
+        c.fillStyle=tint; c.fillRect(0,0,480,240);
+      },
+      press(i,x,y) {
+        if(g.done || g.held || i>=buttons.length) return;
+        g.held=true; g.action(i,x,y);
+      },
+      finish(win,msg,tip,minutes,retry=true) {
+        if(g.done) return;
+        g.done=true; g.held=false;
+        advanceTime(minutes); saveGame();
+        if(win) Sound.sfxCatch(); else Sound.sfxMiss();
+        if(win)status.classList.add('ink-stamp');
+        g.say(msg); help.textContent=tip+(g.secret?'　✧ '+g.secret+'（裏表紙）':'');
+        controls.replaceChildren();
+        if(retry && state.timeMinutes<HOME && !(restart===startBugSumo && state.timeMinutes>=SUMO_END))button('もう一度',restart);
+        button(state.timeMinutes>=HOME?'旅館に帰る':'町に戻る',closeMinigame);
+      }
+    };
+    function button(label,click) {
+      const b=document.createElement('button');
+      b.textContent=label; controls.append(b);
+      if(click) b.onclick=click;
+      return b;
+    }
+    buttons.forEach((label,i)=>{
+      const b=button(label);
+      b.onpointerdown=e=>{e.preventDefault(); b.setPointerCapture(e.pointerId); g.press(i);};
+      b.onclick=e=>{if(e.detail===0){g.press(i);g.held=false;}};
+    });
+    if(buttons.length===1) field.onpointerdown=e=>{
+      e.preventDefault();
+      const r=field.getBoundingClientRect();
+      g.press(0,(e.clientX-r.left)*480/r.width,(e.clientY-r.top)*240/r.height);
+    };
+    let last=performance.now();
+    function tick(now) {
+      if(match!==g || g.done) return;
+      const dt=Math.min(.05,(now-last)/1000);
+      last=now;
+      if(!document.hidden){
+        g.t+=dt;
+        c.save(); g.draw(dt); c.restore();
+      }
+      if(!g.done) g.frame=requestAnimationFrame(tick);
+    }
+    g.frame=requestAnimationFrame(tick);
+    return g;
+  }
+  function closeMinigame(){
+    if(!match) return;
+    cancelAnimationFrame(match.frame);
+    match=null; state.minigameActive=false;
+    document.getElementById('minigame-overlay').classList.remove('show');
+    document.getElementById('mg-content').replaceChildren();
+    updateHUD();
+  }
+  for(const name of ['pointerup','pointercancel','blur','keyup']){
+    window.addEventListener(name,()=>{if(match) match.held=false;});
+  }
+
+  function startFishingMinigame(){
+    const g=play('大炊田　｜　用水路の釣り','ウキが沈んだら長押し。糸の張りを緑に保とう。赤くなったら指を離す。空白キーでも遊べる。',['巻く（長押し）'],startFishingMinigame);
+    const {c,oval,label}=g;
+    const pool=FISH_DB.filter(f=>f.id!=='unagi'||state.timeMinutes>=960);
+    let roll=Math.random()*pool.reduce((s,f)=>s+f.weight,0);
+    const fish=pool.find(f=>(roll-=f.weight)<0)||pool[0];
+    const bite=2+Math.random()*1.8;
+    let hooked=false,signal=false, tension=40, progress=0, clean=0, elapsed=0;
+    Sound.sfxSplash();
+    g.action=()=>{
+      if(hooked) return;
+      if(g.t<bite) return g.finish(false,'まだ食いついていない！','赤いウキが水の中に消えるまで待とう。',5);
+      hooked=true; Sound.sfxSplash();
+    };
+    g.draw=dt=>{
+      const t=g.t;
+      const surge=hooked && Math.sin(elapsed*3.1)>.62;
+      if(hooked){
+        elapsed+=dt;
+        tension=clamp(tension+dt*((g.held?39:-32)+(surge?12+fish.rarity*3:0)),0,100);
+        const safe=tension>=25 && tension<=76;
+        if(safe) clean+=dt;
+        progress=clamp(progress+dt*(safe?(g.held?26:7):-6),0,100);
+        g.say(tension>76?'離して！　糸が切れそう':tension<25?'巻いて！　糸がたるんだ':surge?'魚が走る！　少しゆるめよう':'あと '+Math.ceil(100-progress)+'％　｜　緑の中で巻こう');
+      } else if(t>=bite){
+        if(!signal){Sound.sfxSplash(); signal=true;}
+        g.say('今だ！　長押しで巻こう');
+      } else g.say('ウキを見て……');
+      const water=c.createLinearGradient(0,0,0,240);
+      water.addColorStop(0,'#82cfc6'); water.addColorStop(1,'#104a58');
+      c.fillStyle=water; c.fillRect(0,0,480,240);
+      for(let i=0;i<52;i++) oval((i*137+t*21)%520-20,8+i*73%230+Math.sin(t*2+i)*4,7+i%17,1.3,'#eaffda42');
+      const x=hooked?240+Math.sin(t*4)*(surge?94:51):250+Math.cos(t)*22;
+      const y=hooked?164-progress*1.15:91+Math.sin(t*5)*4+(signal?42:0);
+      c.strokeStyle='#fffade';c.lineWidth=2;c.beginPath();c.moveTo(35,0);
+      c.quadraticCurveTo(95,hooked?95-tension:78,x,y);c.stroke();
+      c.save();c.translate(hooked?x:360-100*Math.min(1,t/bite),hooked?y:159+Math.sin(t*4)*6);
+      c.rotate(Math.sin(t*6)*.21);
+      oval(0,0,38,12,'#08373cb8');oval(35,0,9,16,'#08373caa');oval(-24,-3,3,3,'#ffedaf');c.restore();
+      if(!hooked){
+        oval(x,y,31+Math.sin(t*6)*8,6,'#fff9dc70');
+        if(!signal){oval(x,y-10,8,16,'#fff7df');oval(x,y-18,8,9,'#e64422');}
+        else label('！',x,80,46);
+        if(t>bite+1.35) g.finish(false,'エサだけ取られた！','ウキが沈んだ瞬間に巻きはじめよう。',15);
+        return;
+      }
+      label('糸の張り',240,190,16);
+      c.fillStyle='#ed8158';c.fillRect(40,210,400,13);
+      c.fillStyle='#80eb90';c.fillRect(140,210,204,13);
+      oval(40+tension*4,216,7,13,'white');
+      if(tension===100||tension===0) return g.finish(false,tension?'ぷつん！　糸が切れた':'糸がゆるんで逃げられた','糸がピンと張ったら手を止めて、ゆるんだときに巻こう！',15);
+      if(progress>=100){
+        const sizeCm=Math.round(fish.minCm+(fish.maxCm-fish.minCm)*(.65*clean/elapsed+.35*Math.random()));
+        const best=Math.max(0,...state.caughtFish.filter(f=>f.id===fish.id).map(f=>f.sizeCm));
+        state.caughtFish.push({id:fish.id,name:fish.name,sizeCm,day:state.day});
+        addEvent(`大炊田の用水路で${sizeCm}cmの${fish.name}を釣り上げた！`);
+        if(best)remember('fish');
+        g.finish(true,fish.name+'　'+sizeCm+'cm'+(sizeCm>best?'　自己新！':''),fish.desc,15);
+      }
+    };
+  }
+
+  function beetle(g,x,y,dir,color,kick){
+    const {c,oval}=g;
+    c.save();c.translate(x,y);c.scale(dir,1);c.rotate(-kick*.22);
+    c.lineWidth=5;c.lineCap='round';c.strokeStyle='#2c1c17';
+    for(const side of [-1,1]){
+      for(let i=-1;i<=1;i++){
+        c.beginPath();c.moveTo(i*17,0);c.lineTo(i*26,side*22);c.lineTo(i*36+kick*7,side*28);c.stroke();
+      }
+      c.beginPath();c.moveTo(21,side*9);c.quadraticCurveTo(49,side*21,55,side*4);c.stroke();
+    }
+    oval(-10,0,32,21,'#221a16');oval(18,0,16,16,'#251710');
+    for(const s of [-1,1]) oval(-12,10*s,27,9,color);
+    oval(-17,-12,14,3,'#fff4bd70');oval(23,-9,3,3,'#fff6ac');c.restore();
+  }
+
+  function startBugSumo(){
+    const fighter=state.caughtBugs.filter(b=>BUG_DB[b.id].sumo).sort((a,b)=>b.power-a.power)[0]||{name:'借り物のコクワガタ',power:58};
+    const moves=['押す','かわす','投げる'];
+    const g=play('団地公園　｜　虫相撲','押す → 投げる → かわす → 押す の順に勝つ。相手の予備動作を読もう。数字キー 1〜3 でも選べる。',moves,startBugSumo);
+    const {c,oval,label}=g;
+    let pos=0,shown=0,turn=0,enemy=0,next=0,locked=false,feedback='';
+    const limit=Math.max(1.45,3.6-state.bugSumoWins*.18);
+    function round(){
+      enemy=Math.floor(Math.random()*3);turn++;locked=false;
+      next=g.t+limit+(turn===1?2:0);
+      g.say('ケンタの虫が'+['頭を低くした！【押す】','横を向いた！【かわす】','あごを開いた！【投げる】'][enemy]);
+    }
+    round();
+    g.action=i=>{
+      if(locked)return;
+      locked=true;
+      const win=i===(enemy+1)%3;
+      const delta=win?Math.min(44,34+(fighter.power-58)*.32):i===enemy?0:-34;
+      pos=clamp(pos+delta,-100,100);
+      feedback=win?'決まった！':delta===0?'がっぷり四つ！':i<0?'出遅れた！':'押し返された！';
+      g.say(feedback+'　相手は「'+moves[enemy]+'」');
+      Sound.playTone(win?540:160,.15,'triangle',.11);next=g.t+.85;
+    };
+    g.draw=dt=>{
+      const left=next-g.t;
+      shown+=(pos-shown)*Math.min(1,dt*12);
+      g.photo('danchi','#18271f88');
+      oval(240,137,221,81,'#5e3623');oval(240,125,221,78,'#deb16b');
+      c.strokeStyle='#99552a70';c.lineWidth=2;
+      for(let i=1;i<=9;i++){c.beginPath();c.ellipse(240,125,i*23,i*8,0,0,Math.PI*2);c.stroke();}
+      const mid=240+shown*1.45;
+      const kick=locked?Math.sin(left*3.7):Math.sin(g.t*6)*.12;
+      beetle(g,mid-49,124,1,'#285162',kick);
+      beetle(g,mid+49,124+(!locked&&enemy===1?12:0),-1,'#97391e',-kick);
+      label(fighter.name+'　対　ケンタ　／　第'+turn+'手',240,26,18);
+      label(locked?feedback:'残り '+Math.max(0,left).toFixed(1)+' 秒',240,215,19);
+      if(left>0)return;
+      if(!locked)return g.action(-1);
+      if(Math.abs(pos)<100)return round();
+      if(pos>0){
+        state.bugSumoWins++;addCollection('sumo_medal');
+        if(turn===3)remember('sumo');
+        addEvent(fighter.name+'が虫相撲でケンタに勝った！　'+turn+'手の大勝負。');
+      }
+      g.finish(pos>0,pos>0?'押し出し！　通算 '+state.bugSumoWins+' 勝':'土俵の外に出された！',pos>0?'勝負メダルを手に入れた。次はケンタも少し速くなるよ。':'相手が押すならかわす、かわすなら投げる、投げるなら押そう。',20);
+    };
+  }
+
+  function startBugCatching(bug){
+    const info=BUG_DB[bug.bugId];
+    const g=play(info.name+'　｜　虫とり','動く虫を直接タップ！　ボタンか空白キーなら中央の網に入った瞬間を狙おう。',['中央で網をふる'],()=>startBugCatching(bug));
+    const {c,label,oval}=g;
+    const goal=info.diff>=3?3:2;
+    let hits=0,miss=0,x=80,y=120,phase=-1.57,cool=0,precision=0;
+    let netX=240,netY=120;
+    g.action=(i,px=240,py=120)=>{
+      if(g.t<cool)return;
+      netX=px;netY=py;cool=g.t+.42;
+      Sound.sfxSwing();triggerPlayerEmote('swing',.7);
+      const distance=Math.hypot(x-px,y-py);
+      if(distance>47){
+        miss++;g.say('空振り！　もう少し先を狙おう');
+        return;
+      }
+      precision+=1-distance/47;hits++;
+      Sound.playTone(480+hits*130,.14,'triangle',.09);
+      phase+=Math.PI/2;g.say('よし！　あと '+(goal-hits)+' 回');
+      if(hits<goal)return;
+      bug.caught=true;renderQuickBars();
+      const sizeMm=Math.round(info.minMm+(info.maxMm-info.minMm)*(.8*precision/goal+.2*Math.random()));
+      const power=Math.round(info.power*(.9+.25*(sizeMm-info.minMm)/(info.maxMm-info.minMm)));
+      state.caughtBugs.push({id:info.id,name:info.name,uid:Date.now()+Math.random(),power,sizeMm,rarity:info.rarity,loc:LOCATIONS[state.locationId].shortName,day:state.day});
+      addEvent(LOCATIONS[state.locationId].shortName+'で'+sizeMm+'mmの'+info.name+'をつかまえた！');
+      if(!miss)remember('net');
+      g.finish(true,info.name+'　'+sizeMm+' mm　'+'★'.repeat(info.rarity),info.sumo?'虫相撲の力 '+power+'！　団地公園でケンタに挑もう。':info.desc,10,false);
+    };
+    g.say('逃げる前に '+goal+' 回、網に入れよう！');
+    g.draw=dt=>{
+      phase+=dt*(1.35+.31*info.diff+hits*.12);
+      x=240+166*Math.sin(phase);y=120+62*Math.sin(phase*2);
+      g.photo(state.locationId,'#15391d69');
+      const swing=cool>g.t;
+      const nx=swing?netX:240,ny=swing?netY:120;
+      c.strokeStyle='#e0ae69';c.lineWidth=8;c.beginPath();c.moveTo(nx+28,ny+36);c.lineTo(nx+113,ny+144);c.stroke();
+      oval(nx,ny,47,47,'#ffffff29');c.strokeStyle='white';c.lineWidth=3;c.stroke();
+      oval(x,y,28,28,'#19372cdb');c.strokeStyle='#ffdc6b';c.stroke();
+      oval(x,y,25,25,'#fff7db');drawSpecimen(c,info,x,y,1.1);
+      label('網 '+hits+' / '+goal+'　　　空振り '+miss+' / 3　　　'+Math.ceil(15-g.t)+' 秒',240,21,17);
+      if(miss>=3||g.t>=15)g.finish(false,'草むらにかくれた！','真ん中に戻ってくるところを待つと狙いやすいよ。',10);
+    };
+  }
+
+  function startRadioTaiso(){
+    const g=play('広瀬小　｜　朝のラジオ体操','右からくる丸が白い輪に重なる瞬間にタップ。12拍中 8 拍でハンコ！　空白キーでも遊べる。',['拍に合わせる'],startRadioTaiso);
+    const {c,oval,label}=g;
+    const beats=[0,1,2,3,5,6,7,8,10,11,12,13].map(n=>1.9+n*.62);
+    let index=0,note=0,combo=0,best=0,hits=0,perfect=0;
+    const tones=[392,494,587,784,659,587,494,440,392,494,440,392];
+    g.say('白い輪まで引きつけよう');
+    function judge(error){
+      if(Math.abs(error)<=.2){
+        hits++;combo++;best=Math.max(best,combo);
+        if(Math.abs(error)<.085)perfect++;
+        g.say((Math.abs(error)<.085?'ぴったり！':'いいぞ！')+'　'+combo+' 連続');
+        Sound.playTone(880,.08,'sine',.05);
+      }else{combo=0;g.say(error<0?'少し早いよ':'次の丸に合わせよう');}
+      index++;
+    }
+    g.action=()=>{if(index<beats.length && g.t>=beats[index]-.37) judge(g.t-beats[index]);};
+    g.draw=()=>{
+      g.photo('school','#183c4680');
+      if(note<beats.length && g.t>=beats[note]) Sound.playTone(tones[note++],.25,'triangle',.12);
+      if(index<beats.length && g.t>beats[index]+.2)judge(.21);
+      label(['背のび','腕を広げて','深呼吸'][Math.min(2,Math.floor(index/4))],240,24,21);
+      const a=Math.cos((g.t-1.9)*Math.PI/.62);
+      for(const x of [127,240,353]){
+        c.strokeStyle='#fff8db';c.lineWidth=10;c.lineCap='round';
+        c.beginPath();c.moveTo(x,89);c.lineTo(x,125);
+        for(const s of [-1,1]){
+          c.moveTo(x,91);c.lineTo(x+s*35,88-a*31);
+          c.moveTo(x,125);c.lineTo(x+s*19,152);
+        }
+        c.stroke();oval(x,67,15,16,'#ffdba1');oval(x,57,19,7,x===240?'#ee5639':'#4074ad');
+      }
+      c.fillStyle='#122e39d9';c.fillRect(0,166,480,74);
+      oval(80,202,24,24,'#ffffff20');c.strokeStyle='white';c.lineWidth=3;c.stroke();
+      for(let i=index;i<beats.length;i++)oval(80+(beats[i]-g.t)*180,202,15,15,i%4===0?'#ff9a59':'#ffdf65');
+      label(hits+' / 12',59,24);
+      if(g.t<beats.at(-1)+.4)return;
+      const won=hits>=8;
+      if(won){state.radioStamps.push(state.day);addEvent('朝の体操は'+best+'拍つづけて成功。ハンコをもらった！');}
+      if(hits===12)remember('radio');
+      g.finish(won,(won?'ハンコ獲得！':'もう少し！')+'　'+hits+' / 12 拍','ぴったり '+perfect+' 回　最長 '+best+' 連続',won?25:0,!won);
+    };
+  }
+
+  // One invitation per August day. Save only the chosen branch and completion.
+  const august = [null, ...[
+    ["まっしろな靴", "ケンタ", "あんた、靴まっしろやな。ここじゃすぐ汚れるぞ。近道、教えようか？", "danchi", "ケンタについていく", "階段を二段とばしでのぼった。靴の先に赤い土。ケンタが「また明日な」と言った。", "beach", "海への近道を聞く", "松林の道で、白い靴に砂が入った。「明日も遊べる？」と聞いたら、ケンタは大きくうなずいた。"],
+    ["消えた片方のサンダル", "ケンタ", "きのうの帰り、片っぽだけなくした。青いの。どっちから探す？", "pool", "タイヤの裏を見る", "タイヤの穴から、青い鼻緒がちょこんと出ていた。", "danchi", "階段をたどる", "階段の手すりに、だれかがサンダルをかけてくれていた。"],
+    ["空からの手紙", "ミナ", "校庭に紙ひこうきが落ちてた。「つづきは高いところで」だって。", "grass_hill", "石垣の丘に登る", "風でひっくり返った翼の裏に、小さく「おはよう」と書いてあった。", "hisamine_slope", "展望台へ行く", "下からケンタが一生けんめい手を振っていた。二機目はぼくが飛ばした。"],
+    ["ラムネの音", "コープの店員さん", "空きびんが一本。耳に当てると、何の音がする？", "hisamine", "木陰で聞く", "セミがびんの中で鳴いた。ふたをしたら静かになった。", "beach_shore", "浜辺で聞く", "波が来る前に、びんの奥で小さな波が鳴る気がした。"],
+    ["秘密基地の表札", "ケンタ", "入り口に何かつけようぜ。おとなには分からんやつ。", "pipes", "土管に矢印を並べる", "小石の矢印を三つ。逆から見ると魚の骨だ。", "bamboo", "笹の葉を結ぶ", "葉っぱを二枚結んだ。風が吹いたときだけ入り口が見える。"],
+    ["夕立のにおい", "ミナ", "ぽつんときたよ。洗いたてのシャツがぬれちゃう！", "meirindo", "本屋の軒へ走る", "ぬれた道路から土のにおい。本屋のおじさんが古い雑誌を貸してくれた。", "ichiko", "食堂で雨宿り", "おばちゃんがタオルを二枚くれた。返すころにはもう青空だった。"],
+    ["朝顔の色水", "ミナ", "しぼんだ朝顔をもらったよ。何に使おうか。", "school_gate", "花びらで絵を描く", "青い花で描いた雲が、乾いたら赤むらさきに変わった。", "postoffice", "はがきに指で押す", "親指でぶどうを描いた。ひとつだけケンタの大きな粒がまじってる。"],
+    ["虫の王さま", "ケンタ", "おれの自慢のクワガタ、今日は動かん。どっちが好きかな。", "hisamine", "木陰へ連れていく", "木に足をつけたとたん、ぐいぐい登った。ケンタの指が置いていかれた。", "kujirakan", "図鑑で調べる", "夜に起きる虫だって。ケンタは虫かごに「お昼寝中」と書いた。"],
+    ["赤い糸の先", "旅館のおばちゃん", "庭に赤い糸が引っかかっちょる。風にのってどこから来たとかな。", "vacant_lot", "空き地をのぞく", "破れたたこのしっぽだった。新聞紙をはって、もう一度空に返した。", "jidokan", "工作の部屋で聞く", "ミナの糸電話だ。紙コップから「おなかすいた」と聞こえた。"],
+    ["十円玉の地図", "駅員さん", "落とし物の地図だよ。丸いしるしが二つあるね。", "saito_toy", "丸いカプセルを探す", "空のカプセルに、くるくる巻いた地図のつづきがあった。", "hume", "丸い管を探す", "遠くの管を地図の穴からのぞくと、二つの丸がぴったり重なった。"],
+    ["海まで競走", "ケンタ", "どっちが先に海を見つけるか、よーい、どん！", "beach", "松林のすきまから探す", "青い線を先に見つけた。でも「海！」って言ったのは同時だった。", "beach_shore", "波の音を追いかける", "ケンタより先に着いたのは、風で飛んだぼくの帽子だった。"],
+    ["夜の招待状", "ミナ", "暗くなると光るものを見せたいの。夕方まで待てる？", "bamboo", "竹林の入り口で待つ", "ふわっと光った。次に光るまで、ふたりとも息を止めていた。", "station", "駅の灯りを数える", "窓が一つずつ黄色くなった。駅員さんの部屋がいちばん最後。"],
+    ["お盆のきゅうり馬", "旅館のおばちゃん", "きゅうりの馬の足が一本長いねえ。何かいいものないかな。", "ichiko", "短い割りばしをもらう", "四本そろえたらちゃんと立った。走るのはちょっと遅そうだ。", "grass_hill", "草のたてがみを探す", "草のたてがみが風で動いた。片足を上げて走ってるみたいだ。"],
+    ["帰ってきた兄ちゃん", "ケンタ", "兄ちゃんが帰ってきた。ぼくらしか知らない場所を案内しよう。", "pipes", "秘密基地に招く", "兄ちゃんはぼくらの知らない古い目印を教えてくれた。先輩だった。", "ooida", "用水路を見に行く", "兄ちゃんが水面を指さした。小さい魚の影が百匹くらい逃げた。"],
+    ["八月の静かな午後", "駅員さん", "今日は遠くの音まで聞こえるね。ひとつ、覚えて帰っておいで。", "school", "校庭で耳をすます", "風で旗のひもがポールを打った。カン、カン。次はなかなか鳴らなかった。", "beach_shore", "浜で耳をすます", "波が引くたび、何百もの小石がいっせいに転がる音がした。"],
+    ["送り火のあと", "旅館のおばちゃん", "親せきのみんなにお礼を言いそびれたね。どうしようか。", "postoffice", "絵はがきを出す", "送り火を赤い色鉛筆で描いた。紙の裏まで赤くなった。", "station", "見送りに行く", "手を振りすぎて腕が痛い。見えなくなってからも少し振った。"],
+    ["図書館の暗号", "ミナ", "しおりに「なつのまんなか」。答えは一文字だって。", "kujirakan", "ひらがなで考える", "「な・つ・の」のまんなかは「つ」。しおりの裏には小さな月。", "meirindo", "カレンダーを開く", "八月のまんなかに丸をつけた。ミナは笑って、半分こしたしおりをくれた。"],
+    ["プールの忘れ物", "先生", "名前が消えた水泳帽。内側に魚の絵があるよ。", "school_gate", "正門で持ち主を待つ", "魚の絵を見てケンタが走ってきた。これはクジラだって言い張った。", "jidokan", "みんなに絵を見せる", "ミナが同じ絵を描いた。弟の帽子に描いてあげたんだって。"],
+    ["明日の用意", "ケンタ", "あしたの晩、旅館の庭を借りたぞ。何を持ってくる？", "saito_toy", "線香花火を選ぶ", "赤と緑の紙を一本ずつ。明日まで折れないように筆箱にしまった。", "coop", "ろうそくをもらう", "短いろうそくをもらった。帰り道、手の中で少しやわらかくなった。"],
+    ["庭の花火大会", "ケンタ", "庭に水のバケツも置いたよ。暗くなったら、どっちから火をつける？", "station", "赤い紙の一本", "赤い花火は最後に大きくはじけた。ミナの目の中にも小さい花火があった。", "station", "緑の紙の一本", "緑の花火を三人で囲んだ。火の玉が落ちるまで、だれもしゃべらなかった。"],
+    ["砂に残った線", "監視員さん", "砂の上に細い線があるだろう。足もとをよく見てごらん。", "beach_shore", "波ぎわから見る", "小さなカニが横に走った。ぼくも横に走ってみた。", "beach", "松林の手前から見る", "松葉が風に押されて、砂の上にまんまるい線を描いていた。"],
+    ["宿題の白いページ", "ミナ", "自由研究、まだ題しか書いてない。ひとつ手伝って！", "ooida", "水の速さを測る", "葉っぱを流して十まで数えた。三回目だけカエルに追い越された。", "kindergarten", "影の長さを測る", "門の影を足で測った。ぼくの七歩はミナの九歩だった。"],
+    ["消えた当たり棒", "ケンタ", "ここに入れたはずなのに。ポケットに穴があいてる！", "coop", "アイス売り場に戻る", "お店の人が取っておいてくれた。ケンタは当たり棒を今度はくつ下に入れた。", "vacant_lot", "草の中を探す", "白い棒を見つけた。裏に小さく「はずれ」。ふたりで大笑いした。"],
+    ["秘密の放送局", "ミナ", "今日だけのラジオ番組を録ろう。カセットの残りは三分。", "danchi", "階段で実況する", "一段ずつ数える声と、階段を上がってくる犬の足音が録れた。", "hume", "踏切の音を録る", "電車が通る直前、ケンタのくしゃみ。何度聞いても同じところで笑う。"],
+    ["風の郵便屋さん", "ケンタ", "紙ひこうきをもう一度飛ばそう。今度はどんな形にする？", "hisamine_slope", "細く折って投げる", "びゅんと飛んで、ぼくの背中に当たった。風のほうが速かった。", "grass_hill", "大きな翼にする", "大きく回って草の上に着陸。羽に小さいバッタが乗った。"],
+    ["雨あがりの虹", "旅館のおばちゃん", "晴れたね。虹が消える前に、端っこを見つけてきて。", "pool", "水たまりをのぞく", "水たまりにもう一本の虹。指でさわると七色がばらばらになった。", "school_gate", "花壇の前で見上げる", "虹のはしは学校の向こう。歩いても歩いても同じだけ遠かった。"],
+    ["ひみつの献立", "食堂のおばちゃん", "三人でひとつ、新しいかき氷の名前を考えてくれる？", "ichiko", "山の名前をつける", "久峰山もり。てっぺんのさくらんぼは、じゃんけんでミナのものになった。", "beach_shore", "海の色を探す", "日向灘ブルー。絵に描いたら舌まで青くなった気がした。"],
+    ["基地の片づけ", "ケンタ", "もうすぐ夏休みが終わる。来年のぼくらに何を残そう。", "pipes", "目印を写し取る", "紙に小石の並びを写した。石は元の場所に戻した。", "jidokan", "地図を封筒に入れる", "封筒に「来年の八月まで開けるな」と三人の字で書いた。"],
+    ["三人の写真", "ミナ", "使いきりカメラ、あと一枚だけ。どこで撮ろう？", "hisamine", "大きな木の下", "シャッターの直前にセミが飛んだ。きっと三人とも口が開いてる。", "beach_shore", "海を背にする", "波が来て三人で飛び上がった。写真ができるころには、ぼくはもう家だ。"],
+    ["最後の寄り道", "ケンタ", "明日の朝は忙しいぞ。今のうちに行っとくとこ、ある？", "postoffice", "未来の自分に手紙を出す", "家に着いたら、広瀬からぼくが追いかけてくる。切手を少し曲げてはった。", "danchi", "いつもの階段に座る", "いつもと同じ夕焼けだった。今日は最後の一段をなかなか下りられなかった。"],
+    ["また明日、のかわりに", "ケンタ", "もう電車が来るな。来年も、その靴で遊びに来る？", "station", "「近道なら覚えてるよ」", "ケンタはぼくの靴を指さして笑った。洗わずに帰ろう。広瀬の土もいっしょに。", "station", "「また来年な」", "「また明日」って言いかけて、ふたりで言い直した。電車の窓にケンタの手がずっと見えた。"]
+  ].map(([title,who,question,a,first,left,b,second,right])=>({
+    title,who,question,paths:[{place:a,label:first,story:left},{place:b,label:second,story:right}]
+  }))];
+  const eveningPlans={12:1110,16:990,20:1110,30:1050};
+  const searches={2:'青いサンダル',5:'秘密の目印',10:'地図のかけら',18:'魚のしるし',21:'砂の足あと',23:'アイスの棒',28:'基地の目印'};
+  const invitation=document.getElementById('invitation');
+  const stageAction=document.getElementById('stage-action');
+  const here=()=>august[state.day].paths[state.branch];
+  function updateInvitation(){
+    const ep=august[state.day], path=here();
+    const ready=path && path.place===state.locationId && !state.finished;
+    const label=state.finished?'済':path?'約束':'今日の手紙';
+    const heading=`<b>${label}</b> ${path&&!state.finished ? LOCATIONS[path.place].shortName+'へ' : ep.title} 〉`;
+    if(invitation.innerHTML!==heading)invitation.innerHTML=heading;
+    stageAction.hidden=!ready;
+    if(ready && stageAction.textContent!=='✦ '+path.label)stageAction.textContent='✦ '+path.label;
+  }
+  function readLetter(){
+    if(state.minigameActive||state.modalOpen)return;
+    if(state.dialogueOpen) closeDialogue();
+    const ep=august[state.day], path=here();
+    if(state.finished)return showMemory();
+    const time=eveningPlans[state.day];
+    const hint=time?'　'+formatTime(time)+'から（現地で待てます）':'';
+    const question=state.day===31 && state.diary.slice(0,30).some(d=>d.day===1&&d.memory)
+      ? 'おまえの靴、あんなに白かったのにな。……来年も、あの近道、覚えちょる？'
+      : ep.question;
+    openModal('八月'+state.day+'日　'+ep.title,`
+      <div class="letter">
+        <small>${ep.who}より${hint}</small>
+        <p>「${question}」</p>
+        ${ep.paths.map((option,i)=>path&&path!==option?'':`
+          <button class="branch" data-index="${i}">
+            <img alt="" data-scene="${option.place}">
+            <span>${option.label}<small>${LOCATIONS[option.place].shortName}　${state.locationId===option.place?'ここで会う':'移動 12分'}</small></span> 〉
+          </button>`).join('')}
+        <small>今日だけの約束。日が変わるまで、いつでも続きを遊べます。</small>
+      </div>`);
+    for(const btn of document.querySelectorAll('.branch'))btn.onclick=()=>{
+      state.branch=Number(btn.dataset.index);
+      closeModal();
+      if(here().place!==state.locationId)travelTo(here().place);
+      else updateInvitation();
+      saveGame();
+      showToast('「✦ '+here().label+'」を押してみよう');
+    };
+  }
+  function meetFriend(){
+    if(state.modalOpen||state.minigameActive||state.finished||here()?.place!==state.locationId)return;
+    if(state.dialogueOpen)closeDialogue();
+    const time=eveningPlans[state.day];
+    if(state.timeMinutes<time){
+      showDialogue(august[state.day].who,'待ち合わせは'+formatTime(time)+'。それまでここで過ごす？',[
+        {label:formatTime(time)+'まで待つ',action:()=>{
+          closeDialogue();advanceTime(time-state.timeMinutes);spawnBugsForLocation(state.locationId);saveGame();
+          showToast('約束の時間になった。'); 
+        }},
+        {label:'もう少し町を歩く',secondary:true,action:closeDialogue}
+      ]);
+      return;
+    }
+    if(searches[state.day])return searchScene();
+    finishStory();
+  }
+  function searchScene(){
+    const item=searches[state.day];
+    const marks=Array.from({length:6},(_,i)=>[12+36*(i%3)+Math.random()*6,24+40*Math.floor(i/3)+Math.random()*14]);
+    const answer=Math.floor(Math.random()*marks.length);
+    openModal(august[state.day].title,`<div class="letter"><p id="search-note" role="status">${item}はどこ？　光るところを調べよう。</p>
+      <div class="seek"><img alt="" data-scene="${state.locationId}">
+      ${marks.map(([x,y],i)=>`<button aria-label="手がかり ${i+1}" style="left:${x}%;top:${y}%">✦</button>`).join('')}</div></div>`);
+    document.querySelectorAll('.seek button').forEach((btn,i)=>btn.onclick=()=>{
+      if(i===answer)return finishStory();
+      btn.disabled=true;btn.textContent='・';
+      const [x,y]=marks[answer], [px,py]=marks[i];
+      const where=Math.abs(px-x)>25?(x>px?'右':'左'):(y>py?'下':'上');
+      document.getElementById('search-note').textContent='ここにはないな。もう少し'+where+'を見てみよう。';
+      Sound.playTone(284,.12,'triangle',.05);
+    });
+  }
+  function finishStory(){
+    if(state.finished||!here()||here().place!==state.locationId)return;
+    state.finished=true;
+    if(state.diary.filter(d=>d.memory).length>=2)remember('friends');
+    state.pendingAction=null;
+    advanceTime(10);
+    saveGame();
+    triggerPlayerEmote('joy',1.1);
+    Sound.sfxCatch();
+    showMemory();
+  }
+  function showMemory(){
+    const path=here();
+    openModal('八月'+state.day+'日　'+august[state.day].title,`
+      <div class="letter">
+        ${state.day===20?'<button class="sparkler"><canvas width="640" height="220"></canvas><span></span></button>':
+          `<img class="keepsake" data-scene="${path.place}" alt="${LOCATIONS[path.place].name}">`}
+        <p>${path.story}</p>
+        <small class="ink-stamp">約束のしるし　✓　絵日記に残ります</small>
+        <button class="continue-story">町に戻る</button>
+      </div>`);
+    const spark=document.querySelector('.letter .sparkler');
+    if(spark){spark.onclick=()=>lightSparkler(spark.querySelector('canvas'));spark.click();}
+    document.querySelector('.continue-story').onclick=closeModal;
+  }
+  invitation.onclick=readLetter;
+  stageAction.onclick=meetFriend;
+
+  // 12. END OF DAY & ILLUSTRATED DIARY
+  // =========================================================================
+  function endDaySequence(automatic=false) {
+    duskNotice='';
+    realSecAccum=0;
+    cam.dragging=false;
+    cam.manualPanTimer=0;
+    state.keys={};
+    Object.assign(state.player,{moving:false,netSwing:0,emote:null,emoteTimer:0});
+    state.tapRipple=null;
+    document.getElementById('toast').classList.remove('show');
+    const weekday = WEEKDAYS[(state.day - 1) % 7];
+    const mainEvent = state.todayEvents[state.todayEvents.length - 1] || '広瀬の町をのんびり散歩して過ごした。';
+    const secondEvent = state.todayEvents.length > 1 ? state.todayEvents[0] : 'セミの声がずっと響いていて、夏休みらしかった。';
+
+    const memory = {
+      1:'きっぷをにぎっていたら、汗で曲がった。ホームは鉄のにおいがした。',
+      13:'迎え火のけむりが目にしみた。きゅうりの馬は、わりばしの足が一本だけ長かった。',
+      20:'庭の花火をバケツに入れたら、じゅっと鳴った。目をつぶっても、赤い点がゆれていた。',
+      31:'さいしょのページに、あの日のきっぷをはった。まっすぐにのばしても、角だけくるんと丸まる。'
+    };
+    const entry = {
+      automatic,
+      memory:state.finished ? {title:august[state.day].title,text:here().story,place:here().place} : null,
+      place: state.locationId,
+      route: state.route,
+      day: state.day,
+      weekday,
+      weather: state.day % 6 === 0 ? 'くもり時々晴' : '快晴 ☀️',
+      title: `8月${state.day}日（${weekday}） 佐土原の夏`,
+      body: `${secondEvent}\n${mainEvent}\n${memory[state.day] || [
+        '冷や汁のきゅうりを、さいごの一枚までさがして食べた。',
+        'おふろに入ったら、ひざのすりきずを思い出した。',
+        'ねる前に、まくらの冷たいほうを上にした。',
+        'サンダルをぬいでも、白いサンダルのあとが残ってる。',
+        'せんぷうきの前で「あー」って言うと、声がこまかく切れた。'
+      ][state.day % 5]}`,
+      icon: mainEvent.includes('魚') || mainEvent.includes('釣') ? '🎣'
+          : mainEvent.includes('虫相撲') ? '🏆'
+          : mainEvent.includes('鯨ようかん') ? '🐋'
+          : mainEvent.includes('シーグラス') || mainEvent.includes('桜貝') ? '🐚'
+          : '🌻'
+    };
+    state.diary.unshift(entry);
+
+    if (state.day < 31) {
+      state.day++;
+    } else {
+      state.day = 1;
+      state.radioStamps = [];
+    }
+    state.trail=['station'];resetTricks();
+    if(state.postWait>0)state.postWait--;
+    state.timeMinutes = 435;
+    state.eveningPrompted = false;
+    state.branch=-1;state.finished=false;
+    state.todayEvents = [];
+    state.route = ['station'];
+    state.pendingAction = null;
+    state.locationId = 'station';
+    state.player.x = LOCATIONS.station.spawn.x;
+    state.player.y = LOCATIONS.station.spawn.y;
+    state.player.targetX = state.player.x;
+    state.player.targetY = state.player.y;
+    spawnBugsForLocation('station');
+    centerCameraOnPlayer(true);
+    updateHUD();
+
+    saveGame();
+    openDiaryModal(true);
+    if(automatic){
+      const note=document.createElement('p');
+      note.className='homecoming';
+      note.textContent='19:30　ひろせ旅館に帰った。「おかえり。手を洗ったら、晩ごはんよ」';
+      document.getElementById('modal-body').prepend(note);
+    }
+  }
+
+  // =========================================================================
+  // 13. MODALS (MAP, BUG ENCYCLOPEDIA, DIARY, BAG)
+  // =========================================================================
+  function openModal(title, html) {
+    state.modalOpen = true;
+    document.getElementById('modal-body').scrollTop = 0;
+    document.getElementById('modal-title').textContent = title;
+    const body = document.getElementById('modal-body');
+    body.innerHTML = html;
+    body.querySelectorAll('img[data-scene]').forEach(img => {
+      img.src = bgImages[img.dataset.scene].src;
+    });
+    document.getElementById('modal-backdrop').classList.add('show');
+  }
+
+  function closeModal() {
+    atlasCleanup?.();atlasCleanup=null;
+    cancelAnimationFrame(emberFrame);
+    state.modalOpen = false;
+    document.getElementById('modal-backdrop').classList.remove('show');
+  }
+
+  // Local Web Mercator grid, z14, 4096 units per tile with origin (14174,6651).
+  function attachAtlas(){
+    const root=document.querySelector('.atlas'), view=root.querySelector('.mapwindow');
+    const surface=view.querySelector('canvas'), ink=surface.getContext('2d');
+    const pins=view.querySelector('.markers'), list=root.querySelector('.map-board');
+    let x=6980,y=6600,zoom=1,w,h,k,base,choice=state.locationId,frame;
+    const short=id=>LOCATIONS[id].shortName;
+    const around=(id,z)=>{[x,y]=pinPoints[id];zoom=z;paint()};
+    const screen=([u,v])=>[w/2+(u-x)*k,h/2+(v-y)*k];
+    const paths=[];
+    for(const [origin,layers] of Object.entries(terrain)){
+      const [u,v]=origin.split(',').map(Number);
+      const strokes={};
+      for(const [name,lines] of Object.entries(layers)){
+        const path=new Path2D();
+        for(const line of lines){
+          path.moveTo(line[0],line[1]);
+          for(let i=2;i<line.length;i+=2)path.lineTo(line[i],line[i+1]);
+        }
+        strokes[name]=path;
+      }
+      paths.push({u,v,strokes});
+    }
+    function land(){
+      const ratio=Math.min(devicePixelRatio||1,2);
+      if(surface.width!==Math.round(w*ratio)||surface.height!==Math.round(h*ratio)){
+        surface.width=Math.round(w*ratio);surface.height=Math.round(h*ratio);
+      }
+      ink.setTransform(ratio,0,0,ratio,0,0);
+      ink.fillStyle='#f2e9cf';ink.fillRect(0,0,w,h);
+      ink.save();ink.translate(w/2,h/2);ink.scale(k,k);ink.translate(-x,-y);
+      const factor=Math.min(3,Math.max(.72,Math.sqrt(k/.08)));
+      for(const {u,v,strokes} of paths){
+        ink.save();ink.beginPath();ink.rect(u-8,v-8,4112,4112);ink.clip();
+        for(const [name,color] of Object.entries({farmland:'#e2dfac',grass:'#d2dfa9',wood:'#afc995',school:'#e7c79e',sand:'#f4da9d',water:'#99c9ce',sea:'#9cced5'})){
+          if(strokes[name]){ink.fillStyle=color;ink.fill(strokes[name],'evenodd')}
+        }
+        const line=(name,color,width)=>{
+          if(!strokes[name])return;
+          ink.strokeStyle=color;ink.lineWidth=width*factor/k;ink.lineJoin='round';ink.stroke(strokes[name]);
+        };
+        line('stream','#83b6bd',1.4);
+        line('road','#d0c2a7',2.5);line('road','#fffdf2',1.5);
+        line('street','#cbbda2',3.6);line('street','#fffcec',2.6);
+        line('main','#c79757',5.3);line('main','#f7d38a',3.9);
+        line('rail','#5c625e',3.2);ink.setLineDash([5*factor/k,4*factor/k]);line('rail','#fff9e4',1.65);
+        ink.restore();
+      }
+      ink.restore();
+      ink.fillStyle='#214e59';ink.textAlign='center';ink.font='bold 16px serif';
+      const [a,b]=screen([10740,8640]);
+      if(b+48<h && a<w-12)for(let i=0;i<3;i++)ink.fillText('日向灘'[i],a,b+20*i);
+      const [rx,ry]=screen([8840,7050]);
+      ink.font='bold 12px serif';ink.lineWidth=3;ink.strokeStyle='#eff5e7';
+      ink.strokeText('石崎川',rx,ry);ink.fillText('石崎川',rx,ry);
+      ink.fillText('北',19,21);
+      ink.beginPath();ink.moveTo(19,24);ink.lineTo(26,45);ink.lineTo(19,40);ink.lineTo(12,45);ink.fill();
+      const meters=[1000,500,200,100,50,20,10].find(n=>n*k/.5065<95)||10;
+      ink.fillStyle='#fff8deeb';ink.fillRect(6,h-30,Math.max(58,meters*k/.5065+12),26);
+      ink.textAlign='left';ink.fillStyle='#294d55';ink.fillText(meters+' m',11,h-15);ink.fillRect(11,h-11,meters*k/.5065,2);
+    }
+    function groups(){
+      const all=Object.entries(pinPoints).map(([id,xy])=>({xy:screen(xy),ids:[id]}));
+      let pair;
+      do{
+        pair=null;let dist=43;
+        all.forEach(({xy:[a,b]},i)=>{for(let j=i+1;j<all.length;j++){
+          const r=Math.hypot(a-all[j].xy[0],b-all[j].xy[1]);
+          if(r<dist){dist=r;pair=[i,j]}
+        }});
+        if(pair){
+          const [i,j]=pair,g=all[i],q=all.splice(j,1)[0];
+          g.xy=g.xy.map((v,n)=>(v*g.ids.length+q.xy[n]*q.ids.length)/(g.ids.length+q.ids.length));
+          g.ids.push(...q.ids);
+        }
+      }while(pair);
+      return all;
+    }
+    function paint(){
+      if(!view.isConnected||view.hidden)return;
+      w=view.clientWidth;h=view.clientHeight;if(!w||!h)return;
+      base=Math.max(Math.min(w/7650,h/6970),Math.min(h/12288,w/6960));
+      k=base*zoom;
+      x=clamp(x,Math.min(w/2/k,6144),Math.max(12288-w/2/k,6144));
+      y=clamp(y,Math.min(h/2/k,6144),Math.max(12288-h/2/k,6144));
+      land();
+      pins.replaceChildren();
+      const points=groups().sort((a,b)=>Number(b.ids.includes(choice))-Number(a.ids.includes(choice)));
+      const occupied=points.map(({xy:[a,b]})=>[a-18,b-36,a+18,b+2]);
+      occupied.push([0,0,35,52],[0,h-32,106,h],[w-48,h-91,w,h]);
+      for(const {ids,xy:[a,b]} of points){
+        if(a<0||a>w||b<0||b>h+30)continue;
+        const id=ids[0],many=ids.length>1, current=ids.includes(state.locationId),selected=ids.includes(choice);
+        const seen=ids.every(v=>state.visited.includes(v));
+        const pin=document.createElement('button');
+        pin.className='pin'+(many?' cluster':'')+(seen?' seen':'')+(current?' current':'')+(selected?' chosen':'');
+        pin.style.left=a+'px';pin.style.top=b+'px';
+        pin.title=ids.map(short).join('・');pin.setAttribute('aria-label',(current?'現在地を含む ':'')+pin.title+(many?'を拡大':''));
+        pin.dataset.pin=ids.join(' ');
+        pin.innerHTML='<i><b>'+(many?ids.length:current?'今':seen?'✓':'●')+'</b></i>';
+        pin.onclick=e=>{
+          if(moved && e.detail)return;
+          if(many){x+=(a-w/2)/k;y+=(b-h/2)/k;zoom=Math.min(48,zoom*2.8);paint()}
+          else select(id);
+        };
+        pins.append(pin);
+        const title=current&&many?short(state.locationId):many?(ids.includes('hisamine')?'久峰公園':ids.includes('school')?'広瀬小周辺':ids.includes('station')?'駅周辺':ids.includes('beach')?'石崎浜':''):short(id);
+        if(!title)continue;
+        const half=title.length*6.2+5;
+        for(const [lx,ly] of [[a,b+3],[a,b-56],[a+half+19,b-26],[a-half-19,b-26]]){
+          const l=lx-half,r=lx+half;
+          if(l<2||r>w-2||ly<1||ly+18>h||occupied.some(([L,T,R,B])=>r>L&&l<R&&ly<B&&ly+18>T))continue;
+          occupied.push([l,ly,r,ly+18]);
+          const tag=document.createElement('span');tag.className='pin-label';tag.textContent=title;
+          tag.style.left=lx+'px';tag.style.top=ly+'px';pins.append(tag);break;
+        }
+      }
+    }
+    function select(id){
+      choice=id;
+      const cur=id===state.locationId,bar=root.querySelector('.arrival');
+      bar.querySelector('img').src=bgImages[id].src;
+      bar.querySelector('strong').textContent=short(id);
+      const note=({beach_shore:'海岸線から推定',school_gate:'校舎正面付近',ichiko:'食堂付近',ooida:'用水路の釣り',school:'朝の体操',danchi:'虫相撲'})[id];
+      bar.querySelector('small').textContent=[cur?'現在地':state.visited.includes(id)?'訪問済み':'未訪問',note,cur?'数字で拡大': '移動 12分'].filter(Boolean).join(' ・ ');
+      const go=bar.querySelector('button');go.disabled=cur;go.textContent=cur?'現在地':'ここへ行く';
+      go.onclick=()=>{closeModal();travelTo(id)};
+      paint();
+    }
+    const fingers=new Map();
+    let moved=false,origin,span;
+    const focal=()=>{const pts=[...fingers.values()];return pts.length<2?pts[0]:pts[0].map((v,i)=>(v+pts[1][i])/2)};
+    const distance=()=>{const [a,b]=fingers.values();return b?Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])):1};
+    function scaleAt(z,a=w/2,b=h/2){
+      const next=clamp(z,1,48);
+      x+=(a-w/2)*(1-zoom/next)/k;y+=(b-h/2)*(1-zoom/next)/k;zoom=next;paint();
+    }
+    view.onpointerdown=e=>{
+      if(e.target.closest('.magnify'))return;
+      if(!fingers.size)moved=false;
+      fingers.set(e.pointerId,[e.clientX,e.clientY]);origin=focal();span=distance();
+      if(!e.target.closest('.pin'))view.setPointerCapture(e.pointerId);
+    };
+    view.onpointermove=e=>{
+      if(!fingers.has(e.pointerId))return;
+      fingers.set(e.pointerId,[e.clientX,e.clientY]);const pos=focal(),dx=pos[0]-origin[0],dy=pos[1]-origin[1];
+      if(!moved&&fingers.size===1&&Math.hypot(dx,dy)<5)return;
+      moved=true;view.setPointerCapture(e.pointerId);x-=dx/k;y-=dy/k;
+      const r=view.getBoundingClientRect(),d=distance();
+      scaleAt(zoom*d/span,pos[0]-r.left,pos[1]-r.top);origin=pos;span=d;
+    };
+    view.onpointerup=view.onpointercancel=e=>{fingers.delete(e.pointerId);origin=focal();span=distance()};
+    view.addEventListener('wheel',e=>{e.preventDefault();const r=view.getBoundingClientRect();scaleAt(zoom*Math.exp(-e.deltaY*.002),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+    root.querySelector('#closer').onclick=()=>scaleAt(zoom*1.8);
+    root.querySelector('#farther').onclick=()=>scaleAt(zoom/1.8);
+    root.querySelector('#overview').onclick=()=>{x=6980;y=6600;zoom=1;paint()};
+    root.querySelector('#locate').onclick=()=>{select(state.locationId);around(choice,Math.min(48,1/base))};
+    root.querySelector('#map-mode').onclick=e=>{
+      list.hidden=!list.hidden;view.hidden=!list.hidden;
+      root.querySelector('.arrival').hidden=view.hidden;
+      root.querySelector('.cartCredit').hidden=view.hidden;
+      root.querySelector('#overview').hidden=root.querySelector('#locate').hidden=view.hidden;
+      e.target.textContent=view.hidden?'地図に戻る':'写真一覧';paint();
+    };
+    const watcher=new ResizeObserver(()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(paint)});
+    watcher.observe(view);
+    atlasCleanup=()=>{watcher.disconnect();cancelAnimationFrame(frame)};
+    select(choice);
+  }
+  let atlasCleanup;
+  function openMapModal() {
+    const html = `<div class="atlas">
+      <div class="mapbar"><strong>訪問 ${state.visited.length} / 23</strong>
+      <button id="overview">全体</button><button id="locate">現在地</button><button id="map-mode">写真一覧</button></div>
+      <div class="mapwindow">
+        <canvas aria-label="佐土原の道路と海岸線"></canvas><div class="markers"></div>
+        <div class="magnify"><button id="closer" aria-label="拡大">＋</button><button id="farther" aria-label="縮小">−</button></div>
+      </div>
+      <div class="arrival"><img alt=""><div><strong></strong><small></small></div><button></button></div>
+      <div class="cartCredit"><span>現代の地形・ピンは撮影地点の目安</span><span><a target="_blank" rel="noopener" href="https://openfreemap.org/">OpenFreeMap</a> © <a target="_blank" rel="noopener" href="https://openmaptiles.org/">OpenMapTiles</a> © <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></span></div>
+      <div class="map-board" hidden>
+        ${renderMapNode('hisamine')}
+        ${renderMapNode('hisamine_slope')}
+        ${renderMapNode('bamboo')}
+        ${renderMapNode('grass_hill')}
+        ${renderMapNode('danchi')}
+        ${renderMapNode('jidokan')}
+        ${renderMapNode('station')}
+        ${renderMapNode('meirindo')}
+        ${renderMapNode('hume')}
+        ${renderMapNode('school')}
+        ${renderMapNode('school_gate')}
+        ${renderMapNode('saito_toy')}
+        ${renderMapNode('pool')}
+        ${renderMapNode('kindergarten')}
+        ${renderMapNode('postoffice')}
+        ${renderMapNode('kujirakan')}
+        ${renderMapNode('pipes')}
+        ${renderMapNode('coop')}
+        ${renderMapNode('ichiko')}
+        ${renderMapNode('ooida')}
+        ${renderMapNode('vacant_lot')}
+        ${renderMapNode('beach')}
+        ${renderMapNode('beach_shore')}
+      </div>
+    `;
+    openModal('広瀬の町あるき', html+'</div>');
+    attachAtlas();
+    document.querySelectorAll('.map-node').forEach(el => {
+      el.addEventListener('click', () => {
+        const id = el.dataset.loc;
+        closeModal();
+        if (id !== state.locationId) travelTo(id);
+      });
+    });
+  }
+
+  function renderMapNode(id) {
+    const loc = LOCATIONS[id];
+    const isCur = state.locationId === id;
+    return `
+      <button class="map-node ${isCur ? 'current' : ''}" data-loc="${id}">
+        <img alt="" data-scene="${id}">
+        ${({school:'朝の体操',danchi:'虫相撲',ooida:'用水路の釣り'})[id] || ''}
+        <strong>${isCur ? '現在地・' : state.visited.includes(id) ? '✓ ' : ''}${loc.shortName}</strong>
+      </button>
+    `;
+  }
+
+  function openBugModal() {
+    const caughtIds = new Set(state.caughtBugs.map(b => b.id));
+    const total = Object.keys(BUG_DB).length;
+    const cards = Object.values(BUG_DB).map(b => {
+      const records = state.caughtBugs.filter(c => c.id === b.id);
+      if (!records.length) {
+        return `<div class="item-card locked">
+          <div class="item-title">？？？</div>
+          <div class="item-meta">未発見 ／ レア度 ${'★'.repeat(b.rarity)}</div>
+          <div class="item-desc">広瀬のどこかで見つかるかも…</div>
+        </div>`;
+      }
+      const maxSize = Math.max(...records.map(r => r.sizeMm));
+      return `<div class="item-card">
+        <div class="item-title">${b.name}</div>
+        <div class="item-meta">最大 ${maxSize}mm ／ ${records.length}匹 ／ ${'★'.repeat(b.rarity)}</div>
+        <div class="item-desc">${b.desc}</div>
+      </div>`;
+    }).join('');
+
+    openModal(`佐土原の虫図鑑（${caughtIds.size} / ${total}種）`, `<div class="card-grid">${cards}</div>`);
+  }
+
+  // A short, replayable memory on the August 20 diary page.
+  let emberFrame=0;
+  function lightSparkler(field){
+    cancelAnimationFrame(emberFrame);
+    const c=field.getContext('2d'), start=performance.now();
+    const sparks=[];
+    let last=0,untilNext=0;
+    function paint(now){
+      if(!state.modalOpen||!field.isConnected)return;
+      const still=calmMotion.matches;
+      const t=still?3:Math.min(9,(now-start)/1000);
+      const dt=Math.min(.05,t-last);last=t;
+      const x=320+4*Math.sin(t*2),y=109+Math.sin(t*2.6);
+      const night=c.createLinearGradient(0,0,0,220);
+      night.addColorStop(0,'#192f43');night.addColorStop(1,'#121823');
+      c.fillStyle=night;c.fillRect(0,0,640,220);
+      for(let i=0;i<10;i++){
+        c.fillStyle=i%2?'#ffce7a29':'#9adab525';
+        c.beginPath();c.arc(i*179%640,45+i*47%75,2+i%6,0,Math.PI*2);c.fill();
+      }
+      c.strokeStyle='#edc38c';c.lineWidth=2.3;c.beginPath();
+      c.moveTo(292,0);c.lineTo(x,y);c.stroke();
+      const heat=Math.max(0,Math.sin(Math.PI*Math.min(t/7,1)))**.5;
+      const drop=Math.max(0,t-6.65);
+      const ey=y+480*drop*drop;
+      if(heat>0){
+        const glow=c.createRadialGradient(x,ey,0,x,ey,68);
+        glow.addColorStop(0,'#fff9ad');glow.addColorStop(.13,'#ff9333aa');glow.addColorStop(1,'#ff702000');
+        c.globalAlpha=heat;c.fillStyle=glow;c.fillRect(x-68,ey-68,136,136);
+        c.globalAlpha=1;c.fillStyle='#fff7c0';c.beginPath();c.arc(x,ey,3+heat*3,0,Math.PI*2);c.fill();
+      }
+      if(t<6.65 && t>=untilNext){
+        untilNext=t+.08+Math.random()*.25;
+        for(let i=0;i<6+heat*15;i++){
+          const a=Math.random()*Math.PI*2,v=(80+Math.random()*360)*heat;
+          sparks.push({x,y,vx:v*Math.cos(a),vy:v*Math.sin(a),life:.18+Math.random()*.32});
+        }
+      }
+      c.lineWidth=1.6;
+      for(const p of sparks){
+        const step=still ? .16 : dt;
+        p.life-=step;p.vy+=380*step;
+        p.x+=p.vx*step;p.y+=p.vy*step;
+        c.strokeStyle=p.life>.18?'#fff4b8':'#ff8b31';
+        c.globalAlpha=Math.min(1,Math.max(0,p.life*4));
+        c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x-p.vx*.046,p.y-p.vy*.046);c.stroke();
+      }
+      c.globalAlpha=1;
+      for(let i=sparks.length-1;i>=0;i--)if(sparks[i].life<=0)sparks.splice(i,1);
+      if(t<7.6&&!still)emberFrame=requestAnimationFrame(paint);
+      else field.parentElement.querySelector('span').textContent=still?'八月の線香花火':'もう一度、火をつける';
+    }
+    field.parentElement.querySelector('span').textContent='八月の線香花火';
+    paint(start);
+  }
+
+  function openDiaryModal(justFinishedDay = false) {
+    const last = state.diary[0];
+    const headerNote = last?.day === 31
+      ? `<section class="summer-summary"><h3>八月のさいごのページ</h3>
+         歩いた場所 ${state.visited.length}/${Object.keys(LOCATIONS).length}　虫 ${state.caughtBugs.length}匹　魚 ${state.caughtFish.length}匹
+         <p>今年の約束　${state.diary.slice(0,31).filter(d=>d.memory).length} / 31</p>
+         <p>絵日記と宝物を持って、もう一度、8月1日の佐土原駅へ。</p></section>`
+      : justFinishedDay
+      ? `<div style="border-bottom:1px solid var(--rule);padding:8px 12px;margin-bottom:12px;font-size:13px;font-weight:700;color:#1e5c32;">絵日記を書き終えて、新しい朝（8月${state.day}日）がやってきた！</div>`
+      : '';
+    const entries = state.diary.length
+      ? state.diary.map(d => `
+          <div class="diary-entry">
+            <div class="diary-head">
+              <span>${d.title}</span>
+              <span style="font-size:12px;color:#7a5b38;">天気：${d.weather}</span>
+            </div>
+            <img loading="lazy" data-scene="${d.place}" alt="${LOCATIONS[d.place].name}">
+            <small>${d.route.map(id => LOCATIONS[id].shortName).join(' → ')}</small>
+            ${d.day===20?`<button class="sparkler"><canvas hidden width="640" height="220"></canvas><span>線香花火に火をつける</span></button>`:''}
+            ${d.memory?`<p class="story-note"><b>✓　${d.memory.title}　／　${LOCATIONS[d.memory.place].shortName}</b><br>${d.memory.text}</p>`:''}
+            <div class="diary-body">${d.body.replace(/\n/g, '<br>')}</div>
+          </div>
+        `).join('')
+      : `<p style="font-size:13px;color:#5c4936;">まだ絵日記は書かれていません。19:30に旅館へ帰ると絵日記が綴られます。早く帰りたい日は「休む」を選ぼう。</p>`;
+    openModal(`2000年・ぼくの絵日記（${state.diary.length}日分）`, headerNote + '<button id="back-cover">裏表紙のポケット　✧ '+Object.keys(state.secrets).length+'</button>'+entries);
+    document.getElementById('back-cover').onclick=openBackCover;
+    document.querySelectorAll('.sparkler').forEach((button,index)=>{
+      button.onclick=()=>{
+        const field=button.querySelector('canvas');
+        if(!field.hidden && !hasSecret('duet')){
+          remember('duet');
+          button.insertAdjacentHTML('afterend','<p>✧ 最後の火の玉　裏表紙に残した。</p>');
+        }
+        field.hidden=false;
+        lightSparkler(field);
+      };
+      if(index===0 && last?.day===20)button.click();
+    });
+  }
+
+  function openBagModal() {
+    // Retain legacy keepsakes in old saves without requiring retired locations.
+    const available=Object.keys(COLLECTION_META).filter(id=>id!=='shrine_omikuji');
+    const collected=available.filter(id=>state.collection.includes(id)).length;
+    const colCards = state.collection.map(cid => {
+      const m = COLLECTION_META[cid];
+      return `<div class="item-card">
+        <div class="item-title">${m.name}</div>
+        <div class="item-desc">${m.desc}</div>
+      </div>`;
+    }).join('');
+
+    const fishList = state.caughtFish.length
+      ? state.caughtFish.slice(-8).reverse().map(f => `<span style="display:inline-block;border-bottom:1px solid var(--rule);padding:4px 10px;font-size:12px;margin:3px;">${f.name} (${f.sizeCm}cm)</span>`).join('')
+      : '<span style="font-size:12px;color:#6e5a44;">まだ魚を釣っていません（大炊田で釣れるよ！）</span>';
+
+    const html = `
+      <div style="margin-bottom:14px;">
+        <div style="font-size:13px;font-weight:800;margin-bottom:6px;">ラジオ体操スタンプ：${state.radioStamps.length}個 ／ 虫相撲勝利：${state.bugSumoWins}勝 ／ ラムネ：${state.kujiraEaten}本</div>
+      </div>
+      <h3 style="font-size:14px;margin:0 0 8px;">佐土原の思い出コレクション（${collected}/${available.length}）</h3>
+      <div class="card-grid" style="margin-bottom:14px;">${colCards}</div>
+      <h3 style="font-size:14px;margin:0 0 6px;">大炊田の釣果（計${state.caughtFish.length}匹）</h3>
+      <div>${fishList}</div>
+    `;
+    openModal('持ち物・コレクション', html);
+  }
+
+  // =========================================================================
+  // 14. UI HELPERS & TOUCH / DRAG / KEYBOARD WIRING
+  // =========================================================================
+  function addEvent(text) { state.todayEvents.push(text); }
+  function addCollection(id) { if (!state.collection.includes(id)) state.collection.push(id); triggerPlayerEmote('joy', 1.6); }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function showDialogue(speaker, text, choices) {
+    state.dialogueOpen = true;
+    document.getElementById('dlg-speaker').textContent = speaker;
+    document.getElementById('dlg-text').textContent = text;
+    const chEl = document.getElementById('dlg-choices');
+    chEl.innerHTML = '';
+    choices.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'dlg-btn' + (c.secondary ? ' secondary' : '');
+      btn.textContent = c.label;
+      btn.addEventListener('click', c.action);
+      chEl.appendChild(btn);
+    });
+    document.getElementById('dialogue-box').classList.add('show');
+  }
+
+  function closeDialogue() {
+    state.dialogueOpen = false;
+    document.getElementById('dialogue-box').classList.remove('show');
+  }
+
+  function updateHUD() {
+    updateInvitation();
+    const wd = WEEKDAYS[(state.day - 1) % 7];
+    document.getElementById('hud-date').textContent = `8/${state.day}(${wd})`;
+    document.getElementById('hud-time').textContent = formatTime(state.timeMinutes);
+    document.getElementById('hud-money').textContent = `${state.money}円`;
+    document.getElementById('hud-loc').textContent = LOCATIONS[state.locationId].name;
+
+    const p = getTimePeriod();
+    const pEl = document.getElementById('hud-period');
+    const labels = { morning: '朝', noon: '昼', evening: '夕方', night: '夜' };
+    pEl.textContent = state.timeMinutes>=CHIME ? '夜・帰宅まで'+(HOME-state.timeMinutes)+'分' : labels[p];
+    pEl.className = `period-pill period-${p}`;
+  }
+
+  function renderQuickBars() {
+    const loc = LOCATIONS[state.locationId];
+    const exEl = document.getElementById('quick-exits');
+    const spEl = document.getElementById('quick-spots');
+    exEl.innerHTML = '<span class="deck-label">移動</span>';
+    spEl.innerHTML = '<span class="deck-label">遊ぶ</span>';
+
+    // 1. Live wild bugs in this area (huge boon for smartphone one-hand play!)
+    state.activeBugs.filter(b => !b.caught).forEach(b => {
+      const info = BUG_DB[b.bugId];
+      const btn = document.createElement('button');
+      btn.className = 'quick-btn bug-spot';
+      btn.textContent = `${info.name}`;
+      btn.addEventListener('click', () => {
+        cam.manualPanTimer = 0;
+        walkAndAct(b.x, Math.max(loc.walkBounds.minY, b.y + 0.14), () => startBugCatching(b));
+      });
+      spEl.appendChild(btn);
+    });
+
+    // 2. Interactive spots / NPCs / shops
+    loc.spots.forEach(sp => {
+      const b = document.createElement('button');
+      b.className = 'quick-btn action-spot';
+      b.textContent = eveningLabel(sp.id)||sp.name;
+      b.addEventListener('click', () => {
+        cam.manualPanTimer = 0;
+        walkAndAct(sp.x, sp.y, () => handleSpotInteract(sp.id));
+      });
+      spEl.appendChild(b);
+    });
+
+    // 3. Area exits
+    loc.exits.forEach(ex => {
+      const b = document.createElement('button');
+      b.className = 'quick-btn';
+      b.textContent = ex.label.charAt(0) + ' ' + LOCATIONS[ex.to].shortName;
+      b.title = ex.label;
+      b.addEventListener('click', () => travelTo(ex.to));
+      exEl.appendChild(b);
+    });
+  }
+
+  function walkAndAct(tx, ty, callback) {
+    if (state.modalOpen || state.minigameActive || state.dialogueOpen) return;
+    const loc = LOCATIONS[state.locationId];
+    const cl = clampToWalkable(loc, tx, ty);
+    state.player.targetX = cl.x;
+    state.player.targetY = cl.y;
+    state.pendingAction = callback;
+  }
+
+  // Canvas pointer: supports BOTH tap-to-walk/interact AND horizontal swipe-to-pan on mobile!
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!state.started || state.modalOpen || state.minigameActive || state.dialogueOpen) return;
+    Sound.init();
+    cam.dragging = true;
+    cam.dragMoved = false;
+    cam.dragStartX = e.clientX;
+    cam.dragStartY = e.clientY;
+    cam.dragCamStartX = cam.x;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!cam.dragging) return;
+    const dx = e.clientX - cam.dragStartX;
+    const dy = e.clientY - cam.dragStartY;
+    if (Math.hypot(dx, dy) > 10 && cam.maxPanX > 5) {
+      cam.dragMoved = true;
+      cam.x = clamp(cam.dragCamStartX - dx / cam.scale, 0, cam.maxPanX);
+      cam.manualPanTimer = 2.6;
+    }
+  });
+
+  function handleCanvasTap(clientX, clientY) {
+    const { nx, ny } = screenToWorldNorm(clientX, clientY);
+    const loc = LOCATIONS[state.locationId];
+    const x=nx*WORLD_W, y=ny*WORLD_H;
+    if(findFold(x,y))return;
+    let picked=null, nearest=Infinity;
+    for (const target of targets) {
+      if (target.bug?.caught) continue;
+      const dx=Math.abs(x-target.x),dy=Math.abs(y-target.y);
+      const distance=target.exit
+        ? Math.hypot(Math.max(0,dx-target.half),Math.max(0,dy-13))
+        : Math.max(0,Math.hypot(dx,dy)-target.r);
+      // Prefer direct hits, then the closest edge within touch padding.
+      if(distance<=16/cam.scale && distance<=nearest){
+        nearest=distance; picked=target;
+      }
+    }
+    if(picked){
+      cam.manualPanTimer=0;
+      const {bug,spot,exit}=picked;
+      if(bug) walkAndAct(bug.x,Math.max(loc.walkBounds.minY,bug.y+.14),()=>startBugCatching(bug));
+      else if(spot) walkAndAct(spot.x,spot.y,()=>handleSpotInteract(spot.id));
+      else walkAndAct(exit.x,exit.y,()=>travelTo(exit.to));
+      return;
+    }
+
+    // 3.5 Tap directly on Boku himself to play a fun action motion!
+    if (Math.hypot(nx - state.player.x, ny - (state.player.y - 0.08)) < 0.055 * (cam.maxPanX>40?1.35:1) && !state.player.moving) {
+      const seq = ['swing', 'crouch', 'joy'];
+      state.player.emoteCycle = ((state.player.emoteCycle || 0) + 1) % seq.length;
+      const pick = seq[state.player.emoteCycle];
+      ownPose(pick);
+      triggerPlayerEmote(pick, pick === 'swing' ? 0.75 : 1.5);
+      Sound.sfxStep();
+      return;
+    }
+
+    // 4. Free walk
+    state.pendingAction = null;
+    cam.manualPanTimer = 0;
+    const cl = clampToWalkable(loc, nx, ny);
+    state.player.targetX = cl.x;
+    state.player.targetY = cl.y;
+    state.tapRipple = { x: cl.x, y: cl.y, life: 1.0 };
+  }
+
+  canvas.addEventListener('pointerup', (e) => {
+    if (!cam.dragging) return;
+    cam.dragging = false;
+    if (!cam.dragMoved) {
+      handleCanvasTap(e.clientX, e.clientY);
+    }
+  });
+  canvas.addEventListener('pointercancel', () => { cam.dragging = false; });
+
+  // Keyboard support
+  window.addEventListener('keydown', (e) => {
+    if (state.started && !state.modalOpen && !state.minigameActive && !state.dialogueOpen) {
+      const gesture=({Space:'swing',KeyC:'crouch',KeyJ:'joy'})[e.code];
+      if(gesture&&!e.repeat)ownPose(gesture);
+      if (e.code === 'Space') { e.preventDefault(); triggerPlayerEmote('swing', 0.75); }
+      else if (e.key === 'c' || e.key === 'C') { triggerPlayerEmote('crouch', 1.6); }
+      else if (e.key === 'j' || e.key === 'J') { triggerPlayerEmote('joy', 1.5); }
+    }
+    state.keys[e.key] = true;
+    if (match) {
+      if (e.key === 'Escape') return closeMinigame();
+      if (!match.done && [' ','Enter','1','2','3'].includes(e.key)) {
+        e.preventDefault();
+        if (!e.repeat) match.press(Number(e.key)-1 >= 0 ? Number(e.key)-1 : 0);
+      }
+      return;
+    }
+    if (e.key === 'Escape') {
+      if (state.modalOpen) closeModal();
+      if (state.dialogueOpen) closeDialogue();
+    }
+  });
+  window.addEventListener('keyup', (e) => { state.keys[e.key] = false; });
+
+  // Save progress only. Recreate transient UI, movement and audio on resume.
+  const saveKey = 'hirose.august.v1';
+  const fields = 'branch finished day timeMinutes locationId money caughtBugs caughtFish collection radioStamps diary todayEvents bugSumoWins kujiraEaten eveningPrompted soundMuted visited route'.split(' ');
+  const startButton = document.getElementById('btn-start-game');
+  const resetButton = document.getElementById('new-game');
+  document.getElementById('title-screen').style.setProperty('--cover', `url("${BG_PATHS.station}")`);
+  let resume = null, warned = false;
+  try {
+    const data = JSON.parse(localStorage.getItem(saveKey), (key,value) => {
+      if (typeof value === 'string' && value.includes('<')) throw Error('Invalid save text');
+      return value;
+    });
+    if(data && typeof data==='object' && ![-1,0,1].includes(data.branch)){
+      data.branch=-1;data.finished=false;
+    }
+    // Keep progress from builds that still had the retired gravel yard.
+    if(data && typeof data==='object'){
+      const replacePlace=id=>id==='shop'?'coop':id;
+      const updateRoute=ids=>Array.isArray(ids)?[...new Set(ids.map(replacePlace))]:ids;
+      if(data.locationId==='shop'){
+        data.locationId='coop';
+        data.x=LOCATIONS.coop.spawn.x;data.y=LOCATIONS.coop.spawn.y;
+      }
+      data.visited=updateRoute(data.visited);
+      data.route=updateRoute(data.route);
+      if(Array.isArray(data.trail))data.trail=data.trail.map(replacePlace);
+      if(data.secrets?.shop){
+        data.secrets.bottle=data.secrets.shop;
+        delete data.secrets.shop;
+      }
+      const clean=text=>typeof text==='string'?text.replace(/広瀬小の近くの「たかさき商店」|たかさき商店/g,'コープ佐土原'):text;
+      if(Array.isArray(data.todayEvents))data.todayEvents=data.todayEvents.map(clean);
+      if(Array.isArray(data.caughtBugs))for(const bug of data.caughtBugs)if(bug?.loc==='古い商店')bug.loc='広瀬地区';
+      if(Array.isArray(data.diary))for(const d of data.diary){
+        if(!d)continue;
+        d.place=replacePlace(d.place);
+        d.route=updateRoute(d.route);
+        d.body=clean(d.body);
+        if(d.memory?.place==='shop')d.memory.place=({4:'hisamine',13:'ichiko'})[d.day]||'coop';
+      }
+    }
+    if(data?.branch===-1)data.finished=false;
+    if (data && fields.every(k => Array.isArray(state[k]) ? Array.isArray(data[k]) : typeof data[k] === typeof state[k])
+        && Object.hasOwn(LOCATIONS,data.locationId) && data.day >= 1 && data.day <= 31
+        && Number.isFinite(data.x) && Number.isFinite(data.y)
+        && data.diary.every(d => d && Object.hasOwn(LOCATIONS,d.place) && Array.isArray(d.route))) {
+      resume = data;
+      startButton.textContent = `8月${data.day}日からつづける`;
+      resetButton.hidden = false;
+    }
+  } catch {}
+  function saveGame() {
+    if (!state.started) return;
+    const data = {x:state.player.x,y:state.player.y,secrets:state.secrets,trail:state.trail,postWait:state.postWait};
+    for (const key of fields) data[key] = state[key];
+    try { localStorage.setItem(saveKey,JSON.stringify(data)); }
+    catch {
+      if (!warned) showToast('保存できません。この画面を閉じると記録が消えます。');
+      warned = true;
+    }
+  }
+  resetButton.onclick = () => {
+    if (!confirm('保存した絵日記と持ち物を消して、初日から遊びますか？')) return;
+    resume = null;
+    startButton.click();
+  };
+  window.addEventListener('pagehide',saveGame);
+  document.addEventListener('visibilitychange',()=>{
+    lastFrameTime=performance.now();
+    if(document.hidden){state.keys={};saveGame();}
+  });
+  setInterval(()=>{if (!document.hidden && !state.minigameActive) saveGame()},5000);
+
+  // HUD buttons
+  document.getElementById('btn-start-game').addEventListener('click', () => {
+    if (resume) {
+      for (const key of fields) state[key] = resume[key];
+      const known=new Set([...folds.map(row=>row[0]),...Object.keys(hidden)]);
+      state.secrets=Object.fromEntries(Object.entries(resume.secrets||{}).filter(([id,d])=>known.has(id)&&Number.isInteger(d)&&d>=1&&d<=31));
+      if(Array.isArray(resume.trail))state.trail=resume.trail.slice(-3);
+      if([0,1,2].includes(resume.postWait))state.postWait=resume.postWait;
+      Object.assign(state.player,{x:resume.x,y:resume.y,targetX:resume.x,targetY:resume.y});
+      if (state.soundMuted) document.querySelector('#btn-mute span').textContent = '無音';
+    }
+    Sound.init();
+    state.started = true;
+    document.getElementById('pan-hint').getAnimations().forEach(a=>{a.currentTime=0;});
+    document.getElementById('title-screen').style.display = 'none';
+    spawnBugsForLocation(state.locationId);
+    saveGame();
+    updateHUD();
+    resizeCanvas();
+    centerCameraOnPlayer(true);
+    if(resume && state.timeMinutes>=HOME)return tickTown(0);
+    if (resume) return showToast(LOCATIONS[state.locationId].name + 'から再開');
+    triggerTrainPass();
+    showToast('ケンタから手紙だ。「今日の手紙」を開いてみよう。');
+  });
+
+  document.getElementById('btn-map').addEventListener('click', openMapModal);
+  document.getElementById('btn-bugs').addEventListener('click', openBugModal);
+  document.getElementById('btn-diary').addEventListener('click', () => openDiaryModal(false));
+  document.getElementById('btn-bag').addEventListener('click', openBagModal);
+  document.getElementById('btn-rest').addEventListener('click', () => {
+    if (state.minigameActive || state.modalOpen) return;
+    showDialogue('ひろせ旅館へ帰る',
+      '19:30になったら旅館へ帰るよ。今日はもう十分遊んだかな？\nひろせ旅館へ帰って晩ごはんを食べ、今日の絵日記を書いて明日へ進みますか？',
+      [
+        { label: '帰って絵日記を書く', action: () => { closeDialogue(); endDaySequence(); } },
+        { label: 'まだ遊ぶ！', secondary: true, action: closeDialogue }
+      ]);
+  });
+  document.getElementById('btn-mute').addEventListener('click', () => {
+    state.soundMuted = !state.soundMuted;
+    document.querySelector('#btn-mute span').textContent = state.soundMuted ? '無音' : '音';
+  });
+  document.getElementById('modal-close').addEventListener('click', closeModal);
+  document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+    if (e.target.id === 'modal-backdrop') closeModal();
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+
+  window.addEventListener('load', () => {
+    resizeCanvas();
+    updateHUD();
+    renderQuickBars();
+    requestAnimationFrame(renderFrame);
+  });
+})();
+</script>
+</body>
+</html>

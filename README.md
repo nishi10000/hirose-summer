@@ -1,0 +1,20 @@
+# 広瀬の夏
+
+2000年8月、宮崎県佐土原町。佐土原駅から石崎浜まで、水彩画の町を歩く31日間の探索ゲームです。
+
+![佐土原駅](preview/ui-1100.png)
+
+## 遊び方
+
+[単体版HTML](sadowara_natsuyasumi_codex/sadowara_natsuyasumi_standalone.html) をダウンロードし、ブラウザで開いてください。地図も含めてオフラインで遊べます。進行は同じブラウザに保存されます。
+
+町をタップするか、矢印キー・WASDで歩きます。「今日の手紙」を開くと、その日だけの約束を選べます。
+
+## 開発
+
+[ゲーム本体とテスト手順](sadowara_natsuyasumi_codex/README.md) · [地図データの出典とライセンス](sadowara_natsuyasumi_codex/metadata/atlas/README.md)
+
+```sh
+cd sadowara_natsuyasumi_codex
+python3 build_standalone.py
+```

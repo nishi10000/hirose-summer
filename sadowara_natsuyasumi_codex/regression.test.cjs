@@ -1,0 +1,52 @@
+const {chromium}=require('playwright-core');
+const assert=require('node:assert/strict');
+(async()=>{
+ const b=await chromium.launch({channel:'chrome',args:['--disable-gpu']});
+ try{
+ const p=await b.newPage({viewport:{width:1280,height:840},hasTouch:true});
+ p.setDefaultTimeout(5500);
+ const errors=[];
+ p.on('pageerror',e=>errors.push(e.message));
+ const tap=s=>p.locator(s).first().tap();
+ const go=async id=>{await tap('#btn-map');await tap('#map-mode');await tap('[data-loc="'+id+'"]')};
+ const check=(ok,msg)=>{console.log(ok?'PASS':'FAIL',msg);if(!ok)errors.push(msg)};
+ await p.goto(require('node:url').pathToFileURL(require('node:path').resolve('sadowara_natsuyasumi_standalone.html')).href);
+ await tap('#btn-start-game');
+ await p.locator('.action-spot').nth(1).tap();await tap('.dlg-btn');
+ check(await p.innerText('#hud-money')==='390円','one drink');
+ await tap('#btn-mute');await p.reload();await tap('#btn-start-game');
+ check(await p.innerText('#hud-money')==='390円' && (await p.innerText('#btn-mute')).includes('無音'),'money + mute after reload');
+ await p.locator('.action-spot').nth(1).tap();await p.waitForSelector('#dialogue-box.show');
+ await go('school');
+ check(!await p.isVisible('#dialogue-box'),'no remote vending dialogue');
+ await p.keyboard.press('Escape');
+ const rect=await p.locator('#gameCanvas').boundingBox();
+ await p.touchscreen.tap(rect.x+.88*rect.width,rect.y+.82*rect.height);
+ await p.waitForFunction(()=>!document.querySelector('#hud-loc').textContent.includes('町立 広瀬小学校'));
+ const name=await p.innerText('#hud-loc');
+ check(name.includes('正門'),'school gate tap -> '+name);
+ await go('bamboo');
+ const original=await p.locator('.bug-spot').first().elementHandle();
+ await tap('.action-spot');await p.getByText(/ピーッ♪/).waitFor({state:'attached'});
+ check(!await original.evaluate(n=>n.isConnected),'new bugs replace old targets');
+ await tap('#btn-bag');
+ check((await p.innerText('#modal-body')).includes('草笛'),'whistle collected');
+ check((await p.innerText('#modal-body')).includes('/14）'),'only obtainable collectibles counted');
+ await tap('#modal-close');
+ await tap('.bug-spot');await p.waitForSelector('#minigame-overlay.show');await p.keyboard.press('Escape');
+ check(!await p.isVisible('#minigame-overlay'),'escape bug catching');
+ await p.setViewportSize({width:375,height:812});
+ await go('ooida');
+ await p.locator('.action-spot').filter({hasText:'釣りをする'}).tap();
+ await p.waitForSelector('.mg-controls button');await tap('.mg-controls button');
+ await p.getByText('もう一度',{exact:true}).tap();await p.getByText('今だ！　長押しで巻こう',{exact:true}).waitFor();
+ await p.keyboard.down('Space');await p.getByText(/糸が切れた/).waitFor();await p.keyboard.up('Space');
+ await p.getByText('町に戻る',{exact:true}).tap();
+ check(!await p.isVisible('#minigame-overlay'),'real time fish miss + retry + hold');
+ await tap('#btn-rest');await tap('.dlg-btn');await tap('#modal-close');
+ await p.reload();await tap('#btn-start-game');
+ check((await p.innerText('#hud-date')).includes('8/2'),'next day persisted');
+ await tap('#btn-diary');check((await p.innerText('#modal-body')).includes('草笛'),'diary activity persisted');
+ assert.deepEqual(errors,[]);
+ }finally{await b.close()}
+})()
