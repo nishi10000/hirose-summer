@@ -885,6 +885,35 @@
     .mapbar strong{width:100%}.arrival img{display:none}.arrival div{min-width:100%}
     .modal-panel:has(.atlas) .modal-head {height:37px}
   }
+#kit{position:absolute;z-index:14;right:12px;top:92px;display:flex;box-shadow:1px 3px 6px #142d3555}
+#kit button,.tool,.shelf button{cursor:pointer;font:bold 14px var(--book);border:1px solid #ad9772;background:#fff5d8;color:#32473f;padding:10px}
+#kit button{padding:7px;font-size:13px;min-height:38px}
+#kit #shutter{display:flex;align-items:center;gap:4px;color:#fff9df;background:#254d50}
+#invitation{max-width:calc(100% - 148px)}
+@media(max-width:768px),(orientation:portrait){#kit{top:10px;right:7px}}
+@media(orientation:landscape) and (max-height:520px){#kit{top:52px}}
+.tool-grid,.tatami,.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:14px 0}
+.tool small{display:block;font-weight:normal;color:#845237}
+.tool:disabled{opacity:.58;cursor:default}
+.tool:enabled:hover,.shelf button:hover{background:#ffdf98}
+.tatami,.shelf{border:7px ridge #a1774c;gap:3px;background:#405446}
+.tatami .tool,.tatami span{background:repeating-linear-gradient(#e9dfaf,#dcd29f 3px);text-align:center;padding:12px 2px;font-size:14px}
+.fan{display:inline-block;vertical-align:middle;border-radius:50%;background:repeating-conic-gradient(#66968d 0 54deg,transparent 54deg 120deg);width:22px;height:22px;border:2px solid #395652;margin-right:7px}
+@media(prefers-reduced-motion:no-preference){.fan{animation:spinFan 1.4s linear infinite}}
+@keyframes spinFan{to{transform:rotate(360deg)}}
+.shelf{background:#805439}
+.shelf span,.shelf button{display:grid;place-items:center;background:#5d412d;color:#ffefc7;min-height:66px;box-shadow:inset 2px 5px 8px #32190888}
+.shelf button:hover{color:#4b321c}
+.screen{background:#202420;color:#fff6dc;text-align:center;padding:10px;font-size:14px}
+.screen img{width:100%;height:32dvh;object-fit:contain}
+.reel-controls{display:flex;justify-content:center;margin:8px 0}
+#end-roll{width:100%;margin-bottom:14px}
+.window{position:relative;overflow:hidden}
+.window img{display:block}
+@media(prefers-reduced-motion:no-preference){
+ .window.depart::after{content:"";position:absolute;left:0;bottom:4%;height:19%;width:115%;border-radius:0 16px 3px 0;border-block:9px solid #a53b2e;box-shadow:0 4px #503e36;background:repeating-linear-gradient(90deg,#a53b2e 0 10px,#384754 10px 32px,#93a7a7 32px 34px,#384754 34px 56px);animation:departure 2.9s ease-in forwards}
+ @keyframes departure{from{transform:translateX(-60%)}to{transform:translateX(105%)}}
+}
 </style>
 </head>
 <body>
@@ -918,7 +947,8 @@
 
   <!-- Main Interactive Stage -->
   <div id="stage-wrap">
-    <button id="invitation"></button>
+    <div id="kit"><button id="summer-tools">夏の道具</button><button id="shutter" aria-label="写真を撮る"><svg width="22" height="18" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 5H6L8 2H14L16 5H21V17H1Z"/><circle cx="11" cy="10" r="4"/></svg><span>27</span></button></div>
+    <button id="invitation" ></button>
     <button id="stage-action" hidden></button>
     <canvas id="gameCanvas" width="1280" height="720"></canvas>
     <div id="pan-hint">タップで歩く　左右になぞって見渡す</div>
@@ -1835,19 +1865,14 @@
     startAmbientLoop() {
       if (this.ambTimer) clearInterval(this.ambTimer);
       this.ambTimer = setInterval(() => {
-        if (!state.started || state.soundMuted || !this.ctx) return;
-        const p = getTimePeriod();
+        if (!state.started || state.soundMuted || !this.ctx || document.hidden) return;
         const loc = LOCATIONS[state.locationId];
         if (loc.ambient === 'beach') {
           this.playNoise(1.4, 420, 0.022, 0.7);
         } else if (loc.ambient === 'river') {
           this.playNoise(1.1, 1100, 0.016, 0.9);
         }
-        if (p === 'morning' || p === 'noon') {
-          if (Math.random() < 0.65) this.sfxCicada(false);
-        } else if (p === 'evening') {
-          if (Math.random() < 0.72) this.sfxCicada(true);
-        }
+        localSounds();
       }, 2200);
     }
   };
@@ -1857,8 +1882,8 @@
   // =========================================================================
   function getTimePeriod() {
     if (state.timeMinutes < 660) return 'morning';
-    if (state.timeMinutes < 960) return 'noon';
-    if (state.timeMinutes < 1110) return 'evening';
+    if (state.timeMinutes < 960-Math.max(0,state.day-15)) return 'noon';
+    if (state.timeMinutes < sunset()) return 'evening';
     return 'night';
   }
 
@@ -1917,7 +1942,9 @@
     loc.bugSpots.forEach((sp, idx) => {
       const candidates = sp.pool.filter(id => BUG_DB[id].periods.includes(period));
       const pool = candidates.length ? candidates : sp.pool;
-      const chosenId = pool[Math.floor(Math.random() * pool.length)];
+      const late=pool.filter(id=>['tsukutsuku','higurashi','shiokara','shouryou'].includes(id));
+      const available=state.day>=20&&late.length&&Math.random()<.7?late:pool;
+      const chosenId=available[Math.floor(Math.random()*available.length)];
       list.push({
         uid: `${locId}_${idx}_${Date.now()}`,
         bugId: chosenId,
@@ -1946,7 +1973,7 @@
     state.player.moving = false;
     state.pendingAction = null;
     cam.manualPanTimer = 0;
-    advanceTime(12);
+    advanceTime(cost());
     spawnBugsForLocation(locId);
     centerCameraOnPlayer(true);
     updateHUD();
@@ -2257,6 +2284,304 @@
     });
   }
 
+  // Daily life. The weather follows the story calendar and survives a reload.
+  const showerDays=[3,6,11,17,22,26,29];
+  const sunset=()=>1110-Math.max(0,state.day-15)*2;
+  const rainStart=()=>state.day===26?435:state.day===6?660:780+(state.day%4)*30;
+  function sky(){
+    if(!showerDays.includes(state.day))return state.day%6?'晴れ':'薄曇り';
+    const delta=state.timeMinutes-rainStart();
+    if(delta< -35||delta>115)return '晴れ';
+    return delta<0?'雨雲':delta<55?'雨':delta<90?'虹':'雨上がり';
+  }
+  function weatherPaint(t){
+    const phase=sky(), wet=phase==='雨',still=calmMotion.matches;
+    if(phase==='晴れ')return;
+    ctx.save();
+    ctx.fillStyle=wet?'#25395466':phase==='雨雲'?'#34496649':'#d7e1e52b';
+    ctx.fillRect(0,0,1280,720);
+    if(still)t=1;
+    if(phase==='虹'){
+      const x=cam.x+cam.cssW/cam.scale*.56;
+      ctx.lineWidth=6;
+      ['#ff7364','#ffc475','#ffed88','#abdf91','#8ddcff','#b797ec'].forEach((col,i)=>{
+        ctx.strokeStyle=col+'88';ctx.beginPath();ctx.arc(x,363,288-i*6,Math.PI*1.04,1.96*Math.PI);ctx.stroke();
+      });
+    }
+    if(['雨','虹','雨上がり'].includes(phase)){
+      for(let i=0;i<5;i++){
+        const p=clampToWalkable(LOCATIONS[state.locationId],.13+i*.19,.79+.1*Math.sin(i*7));
+        const x=p.x*1280,y=p.y*720;
+        ctx.fillStyle='#cbeaff55';ctx.beginPath();ctx.ellipse(x,y,44+i*6,7+i,0,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='#fff9';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x+12*Math.sin(i*23),y,3+(t*22+i*8)%20,1+(t*6+i)%4,0,0,Math.PI*2);ctx.stroke();
+      }
+    }
+    if(wet){
+      ctx.strokeStyle='#e7f4ff80';ctx.lineWidth=1.5;ctx.beginPath();
+      for(let i=0;i<205;i++){
+        const y=(i*197+t*(510+64*(i%5)))%760-20,x=(i*379+1400-y*.19)%1320;
+        ctx.moveTo(x,y);ctx.lineTo(x-3,y+12+i%9);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function localSounds(){
+    if(document.hidden||state.minigameActive||state.modalOpen)return;
+    const place=state.locationId,r=Math.random();
+    if(sky()==='雨'){Sound.playNoise(2.3,1900,.095,.6);Sound.playNoise(1.8,530,.06,.6);return}
+    if(['station','hume','pipes'].includes(place)&&r<.19){
+      for(let i=0;i<4;i++)setTimeout(()=>Sound.playTone(730,.25,'sine',.026),i*425);
+    }else if(['ichiko','coop','saito_toy','postoffice','jidokan'].includes(place)&&r<.36){
+      Sound.playTone(1500,1.45,'sine',.038);Sound.playTone(3015,.55,'sine',.013);
+      setTimeout(()=>Sound.playTone(1980,.95,'sine',.025),240);
+    }else if(['danchi','ooida','vacant_lot'].includes(place)&&r<.21){
+      for(const wait of [0,290])setTimeout(()=>{Sound.playTone(370,.16,'triangle',.032,143);Sound.playNoise(.12,510,.025)},wait);
+    }
+    if(state.day>=20 && state.timeMinutes>990 && r<.68){
+      for(let i=0;i<4;i++)setTimeout(()=>Sound.playTone(3550, .08,'sine',.014,3200),i*148);
+    }
+    if(getTimePeriod()==='morning'||getTimePeriod()==='noon'){
+      if(Math.random()<(state.day>23?.31:.68))Sound.sfxCicada(false);
+    }else if(getTimePeriod()==='evening'&&Math.random()<.72)Sound.sfxCicada(true);
+  }
+
+  const summer={bike:false,film:[],album:[],shelf:[],talks:[],tasks:[],today:[],ending:null};
+  const cost=()=>summer.bike?6:12;
+  function friends(){
+    const m=state.timeMinutes,d=state.day;
+    const places={};
+    if(d===31)return {ケンタ:'station',ミナ:'station'};
+    if(m<CLUB_END)places.ミナ=m<600?'school':m<780?'jidokan':d>=25?'kujirakan':m<900?'pool':'jidokan';
+    if(m<SUMO_END)places.ケンタ=m<570?'station':m<720?'hisamine':m<900&&d>=25?'jidokan':'danchi';
+    if(sky()==='雨')for(const key of Object.keys(places))places[key]='meirindo';
+    if(here()&&!state.finished&&['ケンタ','ミナ'].includes(august[d].who)&&m>=(eveningPlans[d]||0))places[august[d].who]=here().place;
+    return places;
+  }
+  function meet(name){
+    if(friends()[name]!==state.locationId)return showToast('さっきまでここにいたのに。');
+    const k=name==='ケンタ',d=state.day;
+    const text=d===31?(k?'……近道、来年もちゃんと覚えとけよ。':'電車の右の窓にいて。見えなくなるまで手を振るから。'):
+      d===30?(k?'あしたって、ほんとにあしたなんだな。':'今日だけ、いつもの道を遠回りしよう。'):
+      sky()==='雨'?'雨がやむまで、軒下でしりとりしよっか。最初は、あまやどり！':
+      d>=25?(k?'算数があと四ページ。虫相撲、一勝で一ページ減ればいいのにな。':'自由研究の題、まだ消しゴムで消した跡しかないの。'):
+      k?['おまえ、もう靴に土つけた？　近道のしるしだぞ。','クワガタのはさむ力、あれ、ぜったいおれの兄ちゃんより強い。','団地の階段、最後の一段だけ妙に高くないか？'][d%3]:
+      ['紙ひこうきに一文字ずつ書いたの。風が全部持ってっちゃった。','海の音って、目をつぶると大きくなるよ。','セミのぬけがら、背中の割れ目まで描けたよ。'][d%3];
+    const choices=[];
+    if(august[d].who===name&&!state.finished)choices.push({label:here()?'今日の約束を続ける':'手紙の話を聞く',action:()=>{closeDialogue();here()?.place===state.locationId?meetFriend():readLetter()}});
+    choices.push({label:'またあとでね',action:closeDialogue});
+    if(!summer.talks.includes(d)){summer.talks.push(d);addEvent(name+'と立ち話をした。');saveGame()}
+    showDialogue(name,text,choices);
+  }
+  // Ink outlines with independent leg, arm and pedal motion.
+  function figure(x,y,kind,t,moving,dir=1){
+    const mina=kind==='ミナ',bike=kind==='bike',skin='#efb17d',dark='#45332b',shirt=mina?'#bf5445':bike?'#fff7df':'#46859a';
+    const pace=moving?Math.sin(t*8):0;
+    ctx.save();ctx.translate(x,y);const s=clamp(.72+(y-460)/530,.6,1.12);ctx.scale(s*dir,s);
+    ctx.lineCap='round';ctx.lineJoin='round';
+    function path(color,width,...pts){
+      ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(...pts[0]);pts.slice(1).forEach(p=>ctx.lineTo(...p));ctx.stroke()
+    }
+    function oval(a,b,w,h,color,edge=true){
+      ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(a,b,w,h,0,0,Math.PI*2);ctx.fill();
+      if(edge){ctx.strokeStyle=dark;ctx.lineWidth=1.4;ctx.stroke()}
+    }
+    oval(0,0,bike?57:25,5,'#332a2345',false);
+    if(bike){
+      for(const axle of [-37,37]){
+        oval(axle,-22,21,21,'#e8e6cd22');
+        for(let j=0;j<6;j++){
+          const a=j*Math.PI/6+t;
+          path('#68788099',1,[axle-20*Math.cos(a),-22-20*Math.sin(a)],[axle+20*Math.cos(a),-22+20*Math.sin(a)]);
+        }
+        ctx.strokeStyle='#303f46';ctx.lineWidth=3;ctx.beginPath();ctx.arc(axle,-22,22,0,Math.PI*2);ctx.stroke();
+      }
+      path('#206779',4,[-37,-22],[-10,-53],[0,-24],[-37,-22]);
+      path('#206779',4,[-12,-48],[26,-52],[0,-24],[26,-52],[37,-22]);
+      path(dark,3,[27,-49],[22,-68],[32,-68]);path(dark,6,[-19,-54],[-5,-54]);
+      ctx.translate(-10,-11);
+    }
+    for(const side of [-1,1]){
+      const a=t+(side<0?Math.PI:0),foot=bike?[10+11*Math.cos(a),-13+11*Math.sin(a)]:[side*8+pace*side*12,-4-Math.max(0,side*pace)*7];
+      const knee=bike?[foot[0]+8,-30+foot[1]*.36]:[foot[0]*.65,-21];
+      path(dark,11,[side*6,-45],knee,foot);path(skin,8,[side*6,-45],knee,foot);
+      path('#304960',13,[side*6,-44],knee);path('#fff5db',6,foot,[foot[0]+6,foot[1]]);
+    }
+    ctx.translate(bike?5:0,bike?0:Math.abs(pace)*2);
+    oval(1,-57,17,23,shirt);
+    if(mina){path('#ddaa56',9,[-13,-39],[15,-39]);oval(-18,-85,9,14,dark)}
+    else path('#eee6c8',4,[-12,-59],[14,-59]);
+    const end=bike?[35,-57]:[pace*13-10,-39];
+    path(dark,10,[-10,-67],[-14,-52],end);path(skin,7,[-10,-67],[-14,-52],end);
+    oval(-10,-68,8,9,shirt);
+    oval(0,-90,21,22,dark);oval(4,-88,17,17,skin);
+    oval(-11,-86,4,5,skin);
+    for(let i=-10;i<=12;i+=7)oval(i,-101,7,mina?9:7,dark,false);
+    for(const a of [5,16])oval(a,-88,1.6,2.6,dark,false);
+    path('#833c29',1.4,[8,-79],[11,-78],[14,-80]);
+    oval(1,-82,3,1.6,'#dc8461',false);
+    if(!mina){oval(0,-106,21,10,bike?'#eab65f':'#ad4c33');oval(10,-100,bike?29:21,3,bike?'#eab65f':'#843e2b')}
+    else oval(-14,-97,4,4,'#fdc957');
+    ctx.restore();
+  }
+  function drawPeople(t,photo){
+    const loc=LOCATIONS[state.locationId];
+    for(const [name,place] of Object.entries(friends())){
+      if(place!==state.locationId)continue;
+      const side=name==='ケンタ'?1:-1,phase=calmMotion.matches?0:t*.62;
+      const pos=clampToWalkable(loc,loc.spawn.x+side*(.125+.052*Math.sin(phase)),loc.spawn.y-.017);
+      const x=pos.x*1280,y=pos.y*720;
+      figure(x,y,name,phase*1.6,!calmMotion.matches&&Math.abs(Math.cos(phase))>.25,Math.cos(phase)>0?side:-side);
+      if(!photo){
+        const top=y-124*clamp(.72+(y-460)/530,.6,1.12);
+        targets.push({x,y:y-62,r:32,friend:name},{x,y:top,r:26,friend:name});
+        ctx.save();ctx.fillStyle='#fff8e8ee';ctx.fillRect(x-29,top-11,58,22);
+        ctx.fillStyle='#2d4651';ctx.textAlign='center';ctx.font='bold 14px serif';ctx.fillText(name,x,top+5);ctx.restore();
+      }
+    }
+  }
+
+  const byId=id=>document.getElementById(id);
+  const toolBtn=(id,label)=>`<button id="${id}" class="tool">${label}</button>`;
+  function shutter(){
+    if(!townActive())return;
+    if(summer.film.length>=27)return showToast('フィルムを使い切った。現像は八月三十一日。');
+    const photo=document.createElement('canvas');
+    const ratio=canvas.width/canvas.height;
+    photo.width=Math.round(384*Math.min(1,ratio));photo.height=Math.round(photo.width/ratio);
+    try{
+      drawScene(performance.now()/1000,0,true);
+      photo.getContext('2d').drawImage(canvas,0,0,photo.width,photo.height);
+      let image=photo.toDataURL('image/jpeg',.68);
+      // Leave space for both this roll and the previous summer on small storage quotas.
+      for(let q=.55;image.length>35000&&q>.15;q-=.1)image=photo.toDataURL('image/jpeg',q);
+      summer.film.push({day:state.day,place:state.locationId,time:formatTime(state.timeMinutes),image});
+    }catch{showToast('写真を保存できません。単体版HTMLで遊んでください。');return}
+    if(!saveGame()){summer.film.pop();showToast('保存容量が足りません。写真は記録されませんでした。');return}
+    updateHUD();Sound.playNoise(.085,2400,.16);Sound.playTone(950,.06,'triangle',.09);
+    if(!calmMotion.matches)canvas.animate([{opacity:.3},{opacity:1}],{duration:240});
+    showToast('カシャッ。残り'+(27-summer.film.length)+'枚　現像は八月三十一日');
+    updateHUD();
+  }
+  function openTools(){
+    if(!townActive())return;
+    const list=Object.entries(friends()).map(([name,id])=>name+'は'+LOCATIONS[id].shortName).join('　');
+    const rain=sky()==='雨';
+    openModal('夏の道具と寄り道',`<div class="letter">
+      <b>八月${state.day}日　${sky()}　／　日暮れ ${formatTime(sunset())}</b>
+      <p>${list||'みんな、そろそろ晩ごはんの時間だ。'}</p>
+      ${rain?toolBtn('shelter','軒下で雨宿りする　'+formatTime(rainStart()+55)+'まで'):''}
+      <div class="tool-grid">
+      ${toolBtn('bike',summer.bike?'自転車を降りる　徒歩12分':'自転車に乗る　移動6分')}
+      ${toolBtn('room','ひろせ旅館の部屋へ')}
+      ${toolBtn('fort','空き地の秘密基地へ')}
+      ${toolBtn('roll','フィルム　'+summer.film.length+' / 27 枚')}
+      ${summer.ending?toolBtn('replay','前の夏の写真と回想'):''}
+      </div><small>写真は右上のカメラで撮影。旅館と秘密基地へは、今いる場所から徒歩12分、自転車6分。</small></div>`);
+    if(rain)byId('shelter').onclick=()=>{closeModal();advanceTime(rainStart()+55-state.timeMinutes);addEvent('雨宿りのあと、道の向こうに虹が出た。');showToast('雨がやんだ。空を見て！');saveGame()};
+    byId('bike').onclick=()=>{summer.bike=!summer.bike;closeModal();Sound.playTone(1520,.55,'sine',.08);updateHUD();saveGame();showToast(summer.bike?'チリン。移動は半分の時間だ！':'自転車を停めた。')};
+    byId('room').onclick=()=>enterPlace('station',room);
+    byId('fort').onclick=()=>enterPlace('vacant_lot',fort);
+    byId('roll').onclick=()=>openModal('使い切りカメラ',`<div class="letter"><p>残り${27-summer.film.length}枚。八月三十一日に現像したら、絵日記から見よう。</p>${summer.film.map((f,i)=>'<div>第'+(i+1)+'枚　8月'+f.day+'日 '+f.time+'　'+LOCATIONS[f.place].shortName+'</div>').join('')}</div>`);
+    if(summer.ending)byId('replay').onclick=credits;
+  }
+  function enterPlace(id,fn){
+    closeModal();
+    if(state.locationId!==id)travelTo(id);
+    state.pendingAction=null;
+    if(state.timeMinutes<HOME)fn();
+  }
+  const chores=[
+    ['朝ごはん',15,'冷や汁の氷が、お茶わんの中でころんと鳴った。'],
+    ['夏休みの宿題',30,'消しゴムのかすを丸めながら、宿題を一ページ終えた。'],
+    ['お風呂',20,'タオルを湯船に沈めたら、手のひらに泡がくすぐったい。'],
+    ['ブラウン管テレビ',15,'野球中継の途中で、扇風機の風に番組表が飛んだ。'],
+    ['カセットを聴く',5,'テープの最後に、昔のぼくの笑い声が入っていた。']
+  ];
+  function room(){
+    openModal('ひろせ旅館　／　ぼくの見取り図',`<div class="letter">
+      <small>時計　${formatTime(state.timeMinutes)}　　宿題 ${summer.tasks.length}ページ</small>
+      <div class="tatami">${chores.map(([label,min],i)=>{
+        const why=summer.today.includes(i)?'今日はおしまい':i===0&&state.timeMinutes>=660?'朝11時まで':(i===2||i===3)&&state.timeMinutes<960?'16時から':'';
+        return `<button class="tool" data-task="${i}" ${why?'disabled':''}>${label}<small>${why||min+'分'}</small></button>`
+      }).join('')}<span><i class="fan"></i>縁側<br>蚊取り線香　〰</span></div>
+      <p id="inn-text">扇風機がこっちを向くたび、畳のにおいがする。</p>
+      ${toolBtn('sleep-inn','晩ごはんを食べて絵日記を書く')}</div>`);
+    document.querySelectorAll('[data-task]').forEach(btn=>btn.onclick=()=>{
+      const i=Number(btn.dataset.task),[,min,text]=chores[i];
+      if(summer.today.includes(i))return;
+      summer.today.push(i);if(i===1)summer.tasks.push(state.day);
+      if(i===4)playAnswer();else Sound.sfxStep();
+      addEvent(text);advanceTime(min);saveGame();
+      if(state.timeMinutes>=HOME){closeModal();return}
+      room();byId('inn-text').textContent=text;
+    });
+    byId('sleep-inn').onclick=()=>{closeModal();endDaySequence()};
+  }
+  function fort(){
+    const item=id=>COLLECTION_META[id];
+    const visitors=Object.keys(friends());
+    openModal('空き地の秘密基地',`<div class="letter"><small>宝物を四つまで飾ろう。飾ったものを押すと持ち物に戻る。</small>
+      <div class="shelf">${Array.from({length:4},(_,i)=>summer.shelf[i]?`<button data-item="${summer.shelf[i]}">${item(summer.shelf[i]).name}</button>`:'<span>＋</span>').join('')}</div>
+      <div class="tool-grid">${state.collection.filter(id=>!summer.shelf.includes(id)).map(id=>`<button class="tool" data-item="${id}">${item(id).name}</button>`).join('')}</div>
+      <p id="fort-msg" role="status">木箱に腰かけて、草の間から町をのぞいた。</p>
+      ${visitors.length&&sky()!=='雨'?toolBtn('invite-friends','友達を呼ぶ　15分'):'今日はここでひと休み。'}</div>`);
+    document.querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>{
+      const id=b.dataset.item;
+      if(summer.shelf.includes(id))summer.shelf=summer.shelf.filter(v=>v!==id);
+      else if(summer.shelf.length<4)summer.shelf.push(id);
+      else {byId('fort-msg').textContent='木箱がいっぱい。ひとつ片づけよう。';return}
+      Sound.sfxStep();saveGame();fort();byId('fort-msg').textContent=item(id).desc;
+    });
+    if(byId('invite-friends'))byId('invite-friends').onclick=()=>{
+      closeModal();advanceTime(15);
+      const text=visitors.join('と')+'と秘密基地で'+(summer.shelf.length?item(summer.shelf[0]).name+'を見せ合った。':'来年の合言葉を決めた。');
+      if(!summer.talks.includes(state.day))summer.talks.push(state.day);
+      addEvent(text);saveGame();showDialogue('秘密基地の集まり',text,[{label:'そろそろ帰ろう',action:closeDialogue}]);
+    };
+  }
+  function develop(){
+    const promises=state.diary.slice(0,31).filter(d=>d.memory).length;
+    const days=summer.talks.length;
+    const end=days>=8||promises>=16?['三人の合言葉','いまでも「また明日」と言うとき、駅の窓いっぱいに広がった、あの二人の手のひらを思い出す。']:
+      summer.tasks.length>=7?['自由研究のつづき','あの夏に書いた観察帳が、いまも仕事机の引き出しにある。まだ最後のページは白い。']:
+      summer.film.length>=8?['光の残ったフィルム','写真を一枚ずつ窓にかざすと、あの日の暑さまで指先に戻ってくる。']:
+      summer.shelf.length>=3?['小さな博物館','あの空き地を通ると、いまも木箱のふたを開ける音が聞こえる。']:
+      ['八月の帰り道','佐土原という駅名を聞くたび、白い靴のすきまから、あの日の砂がこぼれる気がする。'];
+    summer.ending={title:end[0],words:end[1],days,promises};
+    summer.album=summer.film;summer.film=[];summer.tasks=[];summer.talks=[];
+    if(!summer.album.length)summer.album=state.diary.slice(0,31).reverse().filter((d,i)=>i%5===0).map(d=>({day:d.day,place:d.place,time:'絵日記より'}));
+  }
+  let reel=0;
+  function credits(){
+    clearInterval(reel);
+    const end=summer.ending,frames=summer.album;
+    openModal('八月三十一日　／　'+end.title,`<div class="letter">
+      <div class="screen"><div class="window"><img alt="夏の写真"></div><div id="subtitle"></div></div>
+      <div class="reel-controls">${toolBtn('prev-shot','前へ')}${toolBtn('pause-shot','一時停止')}${toolBtn('next-shot','次へ')}</div>
+      <p>友達と過ごした日　${end.days}日　／　果たした約束　${end.promises}件</p>
+      <small>大人になったぼくより</small><p>${end.words}</p></div>`);
+    const slides=[{place:'station',caption:'まもなく発車します。佐土原駅、八月三十一日。'},...frames,
+      {place:'danchi',caption:'ケンタ　　ミナ　　広瀬の町のみんな'},
+      {place:'beach_shore',caption:'広瀬の夏　　おしまい'}];
+    let i=0;
+    const pause=()=>{clearInterval(reel);reel=0;byId('pause-shot').textContent='再生'};
+    function show(){
+      const shot=slides[i],img=document.querySelector('.screen img');
+      img.parentNode.classList.toggle('depart',i===0);
+      img.src=shot.image||bgImages[shot.place].src;
+      byId('subtitle').textContent=shot.caption||('八月'+shot.day+'日　'+shot.time+'　'+LOCATIONS[shot.place].shortName);
+      if(!calmMotion.matches)img.animate([{opacity:.3,transform:'scale(1.04)'},{opacity:1,transform:'scale(1)'}],{duration:900});
+      if(i===slides.length-1)pause();
+    }
+    function playRoll(){byId('pause-shot').textContent='一時停止';reel=setInterval(()=>{i=(i+1)%slides.length;show()},3100)}
+    byId('prev-shot').onclick=()=>{pause();i=(i+slides.length-1)%slides.length;show()};
+    byId('next-shot').onclick=()=>{pause();i=(i+1)%slides.length;show()};
+    byId('pause-shot').onclick=()=>reel?pause():playRoll();
+    Sound.sfxCrossing();show();if(calmMotion.matches)pause();else playRoll();
+  }
+
+  byId("summer-tools").onclick=openTools;byId("shutter").onclick=shutter;
   function renderFrame(now) {
     const elapsed=clamp((now-lastFrameTime)/1000,0,.5);
     const dt=Math.min(.05,elapsed);
@@ -2335,7 +2660,7 @@
     if (kx !== 0 || ky !== 0) {
       state.pendingAction = null;
       cam.manualPanTimer = 0;
-      const spd = 0.24 * dt;
+      const spd = 0.24 * dt * (summer.bike?(state.locationId==='hisamine_slope'&&ky>0?2.2:1.7):1);
       const cl = clampToWalkable(loc, p.x + kx * spd, p.y + ky * spd * 0.72);
       p.x = cl.x;
       p.y = cl.y;
@@ -2349,7 +2674,7 @@
       const dy = p.targetY - p.y;
       const dist = Math.hypot(dx, dy);
       if (dist > 0.008) {
-        const spd = 0.26 * dt;
+        const spd = 0.26 * dt * (summer.bike?(state.locationId==='hisamine_slope'&&dy>0?2.2:1.7):1);
         const step = Math.min(dist, spd);
         const cl = clampToWalkable(loc, p.x + (dx / dist) * step, p.y + (dy / dist) * step);
         p.x = cl.x;
@@ -2358,7 +2683,7 @@
         p.moving = true;
         const prevSin = Math.sin(p.walkPhase);
         p.walkPhase += dt * 11;
-        if (prevSin < 0 && Math.sin(p.walkPhase) >= 0) Sound.sfxStep();
+        if (!summer.bike && prevSin < 0 && Math.sin(p.walkPhase) >= 0) Sound.sfxStep();
       } else {
         p.moving = false;
         if (state.pendingAction) {
@@ -2377,7 +2702,7 @@
     if (p.moving) {
       p.emote = null;
       p.emoteTimer = 0;
-      if (Math.random() < dt * 9) {
+      if (!summer.bike && !['雨','虹','雨上がり'].includes(sky()) && Math.random() < dt * 9) {
         walkDust.push({
           x: p.x - p.facing * 0.01,
           y: p.y + 0.002,
@@ -2397,7 +2722,7 @@
     }
   }
 
-  function drawScene(t, dt) {
+  function drawScene(t, dt, photo=false) {
     const dpr = canvas.width / Math.max(1, cam.cssW);
     const W = WORLD_W;
     const H = WORLD_H;
@@ -2425,16 +2750,17 @@
       if(fx.scene==='station') drawStationFX(W,H,t,dt);
       if(fx.scene==='beach_shore')drawBeachFX(W,H,clock);
       if(leafyPlaces.has(fx.scene))drawBreeze(W,H,clock);
-      if(fx.scene!=='bamboo')drawFlock(W,H,clock,fx.scene==='beach_shore');
+      if(sky()!=='雨'&&fx.scene!=='bamboo')drawFlock(W,H,clock,fx.scene==='beach_shore');
     }
     if(fx.scene==='beach_shore')drawTracks(dt);
 
     // 3. Time-of-day lighting
     drawTimeLighting(W, H, t);
-    drawSecrets(W,H,t,dt);
+    weatherPaint(t);
+    if(!photo)drawSecrets(W,H,t,dt);
 
     // 4. Tap walk ripple
-    if (state.tapRipple) {
+    if (!photo && state.tapRipple) {
       const r = state.tapRipple;
       ctx.save();
       ctx.strokeStyle = `rgba(255, 250, 215, ${r.life})`;
@@ -2447,13 +2773,16 @@
     }
 
     // 5. Interactive hotspots & exits
-    drawHotspots(W, H, t, loc);
+    if(!photo)drawHotspots(W, H, t, loc);
 
     // 6. Wild bugs
-    drawWildBugs(W, H, t);
+    if(!photo)drawWildBugs(W, H, t);
 
     // 7. Protagonist "ボク"
-    drawBoku(W, H, t);
+    drawPeople(t,photo);
+    const rider=state.player;
+    if(summer.bike&&!rider.emote&&!rider.netSwing)figure(rider.x*W,rider.y*H,'bike',rider.walkPhase,rider.moving,rider.facing);
+    else drawBoku(W, H, t);
 
     // 8. Fireflies at dusk/night
     const period = getTimePeriod();
@@ -3568,7 +3897,7 @@
         ${ep.paths.map((option,i)=>path&&path!==option?'':`
           <button class="branch" data-index="${i}">
             <img alt="" data-scene="${option.place}">
-            <span>${option.label}<small>${LOCATIONS[option.place].shortName}　${state.locationId===option.place?'ここで会う':'移動 12分'}</small></span> 〉
+            <span>${option.label}<small>${LOCATIONS[option.place].shortName}　${state.locationId===option.place?'ここで会う':('移動 '+cost()+'分')}</small></span> 〉
           </button>`).join('')}
         <small>今日だけの約束。日が変わるまで、いつでも続きを遊べます。</small>
       </div>`);
@@ -3670,7 +3999,7 @@
       route: state.route,
       day: state.day,
       weekday,
-      weather: state.day % 6 === 0 ? 'くもり時々晴' : '快晴 ☀️',
+      weather: showerDays.includes(state.day)?(state.day===26?"朝雨のち晴":"晴れ一時雨"):state.day % 6 === 0 ? 'くもり時々晴' : '快晴 ☀️',
       title: `8月${state.day}日（${weekday}） 佐土原の夏`,
       body: `${secondEvent}\n${mainEvent}\n${memory[state.day] || [
         '冷や汁のきゅうりを、さいごの一枚までさがして食べた。',
@@ -3686,6 +4015,8 @@
           : '🌻'
     };
     state.diary.unshift(entry);
+    if(state.day===31)develop();
+    summer.today=[];summer.bike=false;
 
     if (state.day < 31) {
       state.day++;
@@ -3724,6 +4055,7 @@
   // 13. MODALS (MAP, BUG ENCYCLOPEDIA, DIARY, BAG)
   // =========================================================================
   function openModal(title, html) {
+    clearInterval(reel);reel=0;
     state.modalOpen = true;
     document.getElementById('modal-body').scrollTop = 0;
     document.getElementById('modal-title').textContent = title;
@@ -3736,6 +4068,7 @@
   }
 
   function closeModal() {
+    clearInterval(reel);reel=0;
     atlasCleanup?.();atlasCleanup=null;
     cancelAnimationFrame(emberFrame);
     state.modalOpen = false;
@@ -3866,7 +4199,7 @@
       bar.querySelector('img').src=bgImages[id].src;
       bar.querySelector('strong').textContent=short(id);
       const note=({beach_shore:'海岸線から推定',school_gate:'校舎正面付近',ichiko:'食堂付近',ooida:'用水路の釣り',school:'朝の体操',danchi:'虫相撲'})[id];
-      bar.querySelector('small').textContent=[cur?'現在地':state.visited.includes(id)?'訪問済み':'未訪問',note,cur?'数字で拡大': '移動 12分'].filter(Boolean).join(' ・ ');
+      bar.querySelector('small').textContent=[cur?'現在地':state.visited.includes(id)?'訪問済み':'未訪問',note,cur?'数字で拡大': ('移動 '+cost()+'分')].filter(Boolean).join(' ・ ');
       const go=bar.querySelector('button');go.disabled=cur;go.textContent=cur?'現在地':'ここへ行く';
       go.onclick=()=>{closeModal();travelTo(id)};
       paint();
@@ -4075,7 +4408,8 @@
           </div>
         `).join('')
       : `<p style="font-size:13px;color:#5c4936;">まだ絵日記は書かれていません。19:30に旅館へ帰ると絵日記が綴られます。早く帰りたい日は「休む」を選ぼう。</p>`;
-    openModal(`2000年・ぼくの絵日記（${state.diary.length}日分）`, headerNote + '<button id="back-cover">裏表紙のポケット　✧ '+Object.keys(state.secrets).length+'</button>'+entries);
+    openModal(`2000年・ぼくの絵日記（${state.diary.length}日分）`, headerNote + (summer.ending?toolBtn('end-roll','佐土原駅からの帰り道　「'+summer.ending.title+'」<small>写真とエンドロールを見る</small>'):'') + '<button id="back-cover">裏表紙のポケット　✧ '+Object.keys(state.secrets).length+'</button>'+entries);
+    if(summer.ending)byId('end-roll').onclick=credits;
     document.getElementById('back-cover').onclick=openBackCover;
     document.querySelectorAll('.sparkler').forEach((button,index)=>{
       button.onclick=()=>{
@@ -4166,7 +4500,9 @@
     const p = getTimePeriod();
     const pEl = document.getElementById('hud-period');
     const labels = { morning: '朝', noon: '昼', evening: '夕方', night: '夜' };
-    pEl.textContent = state.timeMinutes>=CHIME ? '夜・帰宅まで'+(HOME-state.timeMinutes)+'分' : labels[p];
+    pEl.textContent = state.timeMinutes>=CHIME ? '夜・帰宅まで'+(HOME-state.timeMinutes)+'分' : labels[p]+'・'+sky();
+    byId('shutter').querySelector('span').textContent=27-summer.film.length;
+    byId('summer-tools').textContent=summer.bike?'自転車中':'夏の道具';
     pEl.className = `period-pill period-${p}`;
   }
 
@@ -4258,12 +4594,13 @@
         ? Math.hypot(Math.max(0,dx-target.half),Math.max(0,dy-13))
         : Math.max(0,Math.hypot(dx,dy)-target.r);
       // Prefer direct hits, then the closest edge within touch padding.
-      if(distance<=16/cam.scale && distance<=nearest){
+      if(distance<=16/cam.scale && distance<=nearest && !(target.friend&&nearest===0)){
         nearest=distance; picked=target;
       }
     }
     if(picked){
       cam.manualPanTimer=0;
+      if(picked.friend)return meet(picked.friend);
       const {bug,spot,exit}=picked;
       if(bug) walkAndAct(bug.x,Math.max(loc.walkBounds.minY,bug.y+.14),()=>startBugCatching(bug));
       else if(spot) walkAndAct(spot.x,spot.y,()=>handleSpotInteract(spot.id));
@@ -4378,12 +4715,12 @@
   } catch {}
   function saveGame() {
     if (!state.started) return;
-    const data = {x:state.player.x,y:state.player.y,secrets:state.secrets,trail:state.trail,postWait:state.postWait};
+    const data = {x:state.player.x,y:state.player.y,secrets:state.secrets,trail:state.trail,postWait:state.postWait,summer};
     for (const key of fields) data[key] = state[key];
-    try { localStorage.setItem(saveKey,JSON.stringify(data)); }
+    try { localStorage.setItem(saveKey,JSON.stringify(data));return true; }
     catch {
       if (!warned) showToast('保存できません。この画面を閉じると記録が消えます。');
-      warned = true;
+      warned = true;return false;
     }
   }
   resetButton.onclick = () => {
@@ -4401,6 +4738,20 @@
   // HUD buttons
   document.getElementById('btn-start-game').addEventListener('click', () => {
     if (resume) {
+      const old=resume.summer;
+      if(old){
+        summer.bike=old.bike===true;
+        for(const key of ['today','tasks','talks','shelf','album','film']){
+          if(!Array.isArray(old[key]))continue;
+          summer[key]=old[key].filter(v=>{
+            if(key==='shelf')return Object.hasOwn(COLLECTION_META,v)&&resume.collection.includes(v);
+            if(key==='album'||key==='film')return v&&Object.hasOwn(LOCATIONS,v.place)&&Number.isInteger(v.day)&&typeof v.time==='string'&&!v.time.includes('<')&&
+              (!v.image||/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(v.image));
+            return Number.isInteger(v);
+          }).slice(0,key==='shelf'?4:['album','film'].includes(key)?27:31);
+        }
+        if(old.ending&&!JSON.stringify(old.ending).includes('<')&&typeof old.ending.title==='string')summer.ending=old.ending;
+      }
       for (const key of fields) state[key] = resume[key];
       const known=new Set([...folds.map(row=>row[0]),...Object.keys(hidden)]);
       state.secrets=Object.fromEntries(Object.entries(resume.secrets||{}).filter(([id,d])=>known.has(id)&&Number.isInteger(d)&&d>=1&&d<=31));

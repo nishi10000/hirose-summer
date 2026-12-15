@@ -10,6 +10,8 @@
 
 町をタップするか、矢印キー・WASDで歩きます。「今日の手紙」を開くと、その日だけの約束を選べます。
 
+右上の「夏の道具」から自転車、旅館、秘密基地へ。カメラで撮った27枚までの写真は、8月31日を終えると絵日記で見返せます。
+
 ## 開発
 
 [ゲーム本体とテスト手順](sadowara_natsuyasumi_codex/README.md) · [地図データの出典とライセンス](sadowara_natsuyasumi_codex/metadata/atlas/README.md)
