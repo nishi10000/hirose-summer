@@ -4,6 +4,8 @@
 
 ![佐土原駅](preview/ui-1100.png)
 
+**[ブラウザで「広瀬の夏」を遊ぶ](https://nishi10000.github.io/hirose-summer/)**
+
 ## 遊び方
 
 [単体版HTML](sadowara_natsuyasumi_codex/sadowara_natsuyasumi_standalone.html) をダウンロードし、ブラウザで開いてください。地図も含めてオフラインで遊べます。進行は同じブラウザに保存されます。
