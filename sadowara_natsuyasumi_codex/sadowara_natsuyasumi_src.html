@@ -1979,9 +1979,7 @@
     updateHUD();
     showToast(here()?.place===locId && !state.finished ? `約束の場所だ。✦ ${here().label}` : `${loc.name} に着いた`);
     entered();
-    if (locId === 'station' && Math.random() < 0.5) {
-      triggerTrainPass();
-    }
+    resetDeparture();
   }
 
   // =========================================================================
@@ -1991,7 +1989,7 @@
   const leafyPlaces=new Set(['hisamine','hisamine_slope','bamboo','grass_hill','beach','vacant_lot','school_gate','pool','kindergarten','jidokan','ooida']);
   const fx = {
     scene:null, elapsed:0, tracks:[], step:null,
-    trainX: -0.3,
+    trainAge:0, trainWait:10, followTrain:false, trainBeat:0,
     trainActive: false,
     fireflies: Array.from({ length: 18 }, () => ({
       x: Math.random(), y: 0.45 + Math.random() * 0.45,
@@ -2006,12 +2004,43 @@
     }))
   };
 
+  function resetDeparture(){
+    fx.trainActive=fx.followTrain=false;
+    fx.trainWait=9+Math.random()*7;
+  }
   function triggerTrainPass() {
-    if (fx.trainActive) return;
-    fx.trainActive = true;
-    fx.trainX = 0.76;
+    if(state.locationId!=='station')return;
+    fx.trainActive=true;
+    fx.trainAge=fx.trainBeat=0;
+    fx.followTrain=!calmMotion.matches&&!cam.dragging&&!cam.manualPanTimer&&!state.player.moving&&cam.x>55;
     Sound.sfxCrossing();
   }
+  function stepDeparture(dt){
+    if(state.locationId!=='station')return;
+    if(!fx.trainActive){
+      fx.trainWait-=dt;
+      if(fx.trainWait<=0)triggerTrainPass();
+      return;
+    }
+    if(state.player.moving||cam.dragging||cam.manualPanTimer||calmMotion.matches)fx.followTrain=false;
+    fx.trainAge+=dt;
+    const distance=trainDistance();
+    if(fx.trainAge<8.25&&distance>fx.trainBeat){
+      Sound.playNoise(.11,460,.034,.75);
+      Sound.playTone(104,.105,'triangle',.025,72);
+      fx.trainBeat+=fx.trainBeat%52===0?10:42;
+    }
+    if(fx.trainAge>8.25&&fx.followTrain){
+      const target=clamp(state.player.x*WORLD_W-cam.cssW/cam.scale*.5,0,cam.maxPanX);
+      cam.x=Math.min(target,cam.x+dt*420);
+    }
+    if(fx.trainAge>=10.75){
+      resetDeparture();
+      fx.trainWait=35+Math.random()*35;
+    }
+  }
+  const trainDistance=()=>8.5*Math.max(0,fx.trainAge-2)**2;
+
 
   // =========================================================================
   // 6. RESPONSIVE CANVAS SIZING, CAMERA PANNING & RENDERING
@@ -2588,13 +2617,16 @@
     lastFrameTime=now;
     if(townActive()){
       if(state.timeMinutes<HOME)updatePlayer(dt);
+      stepDeparture(elapsed);
       tickTown(elapsed);
     }
 
     if (cam.manualPanTimer > 0) {
       cam.manualPanTimer = Math.max(0, cam.manualPanTimer - dt);
     } else if (!cam.dragging) {
-      centerCameraOnPlayer(false);
+      if(fx.followTrain){
+        if(townActive()&&fx.trainAge<=8.25)cam.x=Math.max(0,cam.x-420*dt);
+      }else centerCameraOnPlayer(false);
     }
 
     if (state.tapRipple) {
@@ -2746,8 +2778,9 @@
     }
     if(state.started && !state.modalOpen && !state.minigameActive && !document.hidden)fx.elapsed+=dt;
     const clock=fx.elapsed;
+    if(fx.scene==='station')drawStationFX(W,H);
     if(!calmMotion.matches){
-      if(fx.scene==='station') drawStationFX(W,H,t,dt);
+
       if(fx.scene==='beach_shore')drawBeachFX(W,H,clock);
       if(leafyPlaces.has(fx.scene))drawBreeze(W,H,clock);
       if(sky()!=='雨'&&fx.scene!=='bamboo')drawFlock(W,H,clock,fx.scene==='beach_shore');
@@ -2793,28 +2826,50 @@
     ctx.restore();
   }
 
-  function drawStationFX(W, H, t, dt) {
-    if (fx.trainActive) {
-      fx.trainX += dt * 0.16;
-      if (fx.trainX > 1.06) fx.trainActive = false;
-      ctx.save();
-      // Clip behind the iron fence & under the real right-side overpass
-      ctx.beginPath();
-      ctx.rect(W * 0.84, H * 0.55, W * 0.16, H * 0.16);
-      ctx.clip();
-      const tx = fx.trainX * W;
-      const ty = H * 0.61;
-      // 2000-era JR Kyushu 485-series RED EXPRESS Nichirin!
-      ctx.fillStyle = '#c83228';
-      ctx.fillRect(tx, ty, 180, 28);
-      ctx.fillStyle = '#f5f5f5';
-      ctx.fillRect(tx, ty + 20, 180, 4);
-      ctx.fillStyle = getTimePeriod() === 'night' ? '#ffe999' : '#2a3442';
-      for (let i = 0; i < 6; i++) ctx.fillRect(tx + 10 + i * 27, ty + 6, 18, 9);
-      ctx.restore();
-    } else if (Math.random() < dt*.072) {
-      triggerTrainPass();
+  function drawStationFX(W,H){
+    // Coordinates in a 760px-wide reference of the station painting.
+    // The track runs behind the trees, two poles and the freight containers.
+    ctx.save();
+    ctx.scale(W/760,H/427.5);
+    ctx.beginPath();
+    for(const [x,end] of [[0,6],[9,16],[20,37],[40,79],[82,109]]){
+      ctx.moveTo(x,203);ctx.lineTo(end,203);
+      ctx.lineTo(end,229+end*.031);ctx.lineTo(x,229+x*.031);
+      ctx.closePath();
     }
+    ctx.clip();
+    ctx.transform(1,.031,0,1,0,205);
+    const night=getTimePeriod()==='night';
+    // A narrow rail bed, partly hidden by the foreground grass.
+    ctx.fillStyle='#64534185';ctx.fillRect(0,22,110,2);
+    ctx.fillStyle='#cebe9c';ctx.fillRect(0,21.5,110,.7);
+    if(!fx.trainActive){ctx.restore();return}
+    ctx.globalAlpha=.93;
+    const lead=59-(calmMotion.matches?0:trainDistance());
+    for(let i=0;i<3;i++){
+      ctx.save();ctx.translate(lead+i*96,0);
+      if(i===2){ctx.translate(94,0);ctx.scale(-1,1)}
+      ctx.fillStyle='#353437';ctx.fillRect(4,19,90,2);
+      for(const x of [12,19,74,81]){
+        ctx.beginPath();ctx.arc(x,20,2.5,0,Math.PI*2);ctx.fill();
+      }
+      ctx.fillStyle='#827d72';ctx.fillRect(15,0,65,3);
+      ctx.beginPath();ctx.moveTo(0,19);ctx.lineTo(1,11);ctx.lineTo(i===1?1:7,2);
+      ctx.lineTo(93,2);ctx.lineTo(93,20);ctx.closePath();
+      ctx.fillStyle=night?'#ba3226':'#bc4433';ctx.fill();
+      ctx.fillStyle='#f2d59f';ctx.fillRect(2,15,91,1.5);
+      ctx.fillStyle='#394444';ctx.fillRect(14,6,76,7);
+      for(let j=16;j<87;j+=10){
+        ctx.fillStyle=night?'#ffdb82':'#819294';ctx.fillRect(j,7,7,5);
+        ctx.fillStyle=night?'#fff5cb':'#bdd1cc';ctx.fillRect(j,7,6,1);
+      }
+      if(i!==1){
+        ctx.fillStyle='#233743';ctx.beginPath();ctx.moveTo(2,11);ctx.lineTo(6,4);ctx.lineTo(11,4);ctx.lineTo(11,11);ctx.fill();
+        ctx.fillStyle=i===0?'#fffac5':'#ff5432';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=6;ctx.fillRect(1,13,4,2);
+      }
+      ctx.restore();
+    }
+    ctx.restore();
   }
 
   // Distances along the painted shore, from the vanishing point to the right edge.
@@ -3213,7 +3268,9 @@
       showDialogue('佐土原駅の駅員さん',
         'ようこそ宮崎郡佐土原町・広瀬へ！\n赤い庇のこの駅舎は昭和42年築なんだよ。昔は1番線から妻線が出てたんだ。\n広瀬小学校の学区はね、北の団地やヒューム管工場から、南のシーサイド佐土原・石崎川まで広いから迷わないようにね！',
         [
-          { label: '特急「にちりん」を見送る', action: () => { closeDialogue(); triggerTrainPass(); advanceTime(10); showToast('カンカンカン…赤い特急「にちりん」が跨線橋の下を通過した！'); } },
+          { label: '特急「にちりん」を見送る', action: () => { closeDialogue(); triggerTrainPass();
+            if(calmMotion.matches){cam.x=0;cam.manualPanTimer=8}
+            advanceTime(10); showToast('カンカンカン……駅の左手から、にちりんが発車するよ。'); } },
           { label: 'いってきます！', secondary: true, action: closeDialogue }
         ]);
     } else if (spotId === 'hirose_ryokan') {
@@ -3975,6 +4032,7 @@
   // =========================================================================
   function endDaySequence(automatic=false) {
     duskNotice='';
+    resetDeparture();
     realSecAccum=0;
     cam.dragging=false;
     cam.manualPanTimer=0;
@@ -4562,6 +4620,7 @@
   canvas.addEventListener('pointerdown', (e) => {
     if (!state.started || state.modalOpen || state.minigameActive || state.dialogueOpen) return;
     Sound.init();
+    fx.followTrain=false;
     cam.dragging = true;
     cam.dragMoved = false;
     cam.dragStartX = e.clientX;
@@ -4771,7 +4830,7 @@
     centerCameraOnPlayer(true);
     if(resume && state.timeMinutes>=HOME)return tickTown(0);
     if (resume) return showToast(LOCATIONS[state.locationId].name + 'から再開');
-    triggerTrainPass();
+    resetDeparture();
     showToast('ケンタから手紙だ。「今日の手紙」を開いてみよう。');
   });
 
