@@ -6,6 +6,13 @@
 
 **[ブラウザで「広瀬の夏」を遊ぶ](https://nishi10000.github.io/hirose-summer/)**
 
+## GPT-6.3 Astra Worlds
+
+OpenAIのコミュニティ企画「GPT-6.3 Astra Worlds」に「ひろせの夏休み」として応募し、公式ギャラリーに掲載されました（2026年12月25日確認）。
+
+- [公式ギャラリーの作品ページ](https://gpt-6-3-astra-worlds.openai.chatgpt.site/projects/world-9ca4182b97eecca5f240b17e0f93b562487c51c6)
+- [応募動画（YouTube Shorts）](https://www.youtube.com/shorts/bCbQ7yHLAiE)
+
 ## 遊び方
 
 [単体版HTML](sadowara_natsuyasumi_codex/sadowara_natsuyasumi_standalone.html) をダウンロードし、ブラウザで開いてください。地図も含めてオフラインで遊べます。進行は同じブラウザに保存されます。
